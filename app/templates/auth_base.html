@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sign in{% endblock %} · Digital Forensics & OSINT Suite</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+</head>
+<body class="auth-body">
+  <main class="auth-split">
+    <section class="auth-manifest" aria-label="Suite">
+      <p class="mark">DF<em>OS</em></p>
+      <h1>Digital Forensics<br>&amp; OSINT Suite</h1>
+      <p class="lede">A local workspace for static, non-destructive analysis. Evidence stays on this machine.</p>
+      <ol class="manifest">
+        <li><span>01</span> Steganography Engine</li>
+        <li><span>02</span> PyTriage</li>
+        <li><span>03</span> EXIF Metadata Inspector</li>
+        <li><span>04</span> WhatsApp Chat Forensics</li>
+      </ol>
+      <p class="footnote">Offline · Read-only analysis · SHA-256 integrity</p>
+    </section>
+    <section class="auth-panel">
+      {% block panel %}{% endblock %}
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

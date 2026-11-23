@@ -1,0 +1,51 @@
+{% extends "auth_base.html" %}
+{% block title %}Enroll Investigator{% endblock %}
+{% block panel %}
+  {% if current_user.is_authenticated %}
+    <a class="back-link" href="{{ url_for('dashboard.home') }}">&larr; Return to Dashboard</a>
+  {% endif %}
+  <form class="auth-form" method="post" action="{{ url_for('auth.enroll') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="eyebrow">Workstation enrollment</p>
+    <h2>Create an investigator</h2>
+    <p class="form-intro">Accounts live in the local SQLite database. There is no cloud directory and no password reset by email.</p>
+    {% include "flashes.html" %}
+    <label class="field">
+      <span>Display name</span>
+      <input name="display_name" autocomplete="name" required value="{{ form.display_name }}">
+    </label>
+    <label class="field">
+      <span>Identifier</span>
+      <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required value="{{ form.username }}" placeholder="e.g. eshaan">
+    </label>
+    {% if current_user.is_authenticated and current_user.role == 'lead' %}
+    <label class="field">
+      <span>Role Assignment</span>
+      <select name="role">
+        <option value="investigator" {% if form.role == 'investigator' %}selected{% endif %}>Investigator (Standard Forensic Analyst)</option>
+        <option value="lead" {% if form.role == 'lead' %}selected{% endif %}>Lead Investigator (Station Admin)</option>
+      </select>
+    </label>
+    {% endif %}
+    <label class="field">
+      <span>Passphrase</span>
+      <span class="field-row">
+        <input id="password" name="password" type="password" autocomplete="new-password" required>
+        <button class="text-button" type="button" data-reveal="password">Show</button>
+      </span>
+    </label>
+    <label class="field">
+      <span>Confirm passphrase</span>
+      <input id="confirm" name="confirm" type="password" autocomplete="new-password" required>
+    </label>
+    <div style="display: flex; gap: 12px; align-items: center; margin-top: 12px;">
+      <button class="primary" type="submit">Enroll Investigator</button>
+      {% if current_user.is_authenticated %}
+        <a class="quiet" href="{{ url_for('dashboard.home') }}" style="text-decoration: none; padding: 13px 22px; border-radius: 12px; display: inline-flex; align-items: center;">Cancel</a>
+      {% endif %}
+    </div>
+  </form>
+  {% if not current_user.is_authenticated %}
+    <p class="switch">Already enrolled? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+  {% endif %}
+{% endblock %}

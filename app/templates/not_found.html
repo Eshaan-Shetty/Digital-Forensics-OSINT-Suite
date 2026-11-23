@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Not on this workstation · Digital Forensics & OSINT Suite</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+</head>
+<body class="miss-body">
+  <main class="miss">
+    <p class="mark">DF<em>OS</em></p>
+    <h1>That path is not on this workstation.</h1>
+    <p>The suite only serves the sign-in screen and the forensics dashboard.</p>
+    <a class="primary" href="{{ url_for('dashboard.home') }}">Return to the workspace</a>
+  </main>
+</body>
+</html>
