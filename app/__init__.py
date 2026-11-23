@@ -37,22 +37,47 @@ def create_app():
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
 
+    @app.before_request
+    def handle_cors_preflight():
+        from flask import request, Response
+        if request.method == "OPTIONS" and request.path.startswith("/api/"):
+            resp = Response("", status=204)
+            resp.headers["Access-Control-Allow-Origin"] = "*"
+            resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+            resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+            return resp
+
     @app.context_processor
     def inject_csrf():
         return {"csrf_token": ensure_csrf}
 
     @app.after_request
     def security_headers(response):
+        from flask import request
+        if request.path.startswith("/api/"):
+            response.headers["Access-Control-Allow-Origin"] = "*"
+            response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+            response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "same-origin"
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; "
+            "default-src 'self' 'unsafe-inline' data:; "
             "style-src 'self' 'unsafe-inline'; "
-            "script-src 'self'; "
+            "script-src 'self' 'unsafe-inline'; "
             "img-src 'self' data:"
         )
         return response
+
+    # ─── Mount StegaCrypt Directly Under /stegacrypt/ ───
+    steg_path = Path(app.root_path).parent.parent / "StegaCrypt-By-Eshaan-Shetty"
+    if steg_path.exists():
+        from flask import send_from_directory
+
+        @app.route("/stegacrypt/")
+        @app.route("/stegacrypt/<path:filename>")
+        def stegacrypt_files(filename="login.html"):
+            return send_from_directory(steg_path, filename)
 
     @app.errorhandler(404)
     def not_found(_error):

@@ -133,13 +133,20 @@
               <h3>{{ module.name }}</h3>
               <p>{{ module.summary }}</p>
               <footer class="module-footer">
-                <span class="pill">Status: Standby</span>
-                {% if is_lead %}
-                  <span class="mono" style="font-size: 0.74rem; color: var(--copper);">{{ module.phase }} Pipeline</span>
+                {% if module.index == '01' %}
+                  <span class="pill" style="border-color: rgba(59, 130, 246, 0.4); color: var(--accent, #60a5fa); background: rgba(59, 130, 246, 0.1);">Status: Live</span>
+                  <a class="module-action-btn primary" href="/stegacrypt/index.html" target="_blank" style="text-decoration: none; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 4px;">
+                    Launch StegaCrypt &rarr;
+                  </a>
                 {% else %}
-                  <button class="module-action-btn staged" type="button" onclick="alert('Tool [{{ module.name }}] is staged and will be ready for file intake in Phase 2.')">
-                    Select Tool &rarr;
-                  </button>
+                  <span class="pill">Status: Standby</span>
+                  {% if is_lead %}
+                    <span class="mono" style="font-size: 0.74rem; color: var(--copper);">{{ module.phase }} Pipeline</span>
+                  {% else %}
+                    <button class="module-action-btn staged" type="button" onclick="alert('Tool [{{ module.name }}] is staged and will be ready for file intake in Phase 2.')">
+                      Select Tool &rarr;
+                    </button>
+                  {% endif %}
                 {% endif %}
               </footer>
             </article>
