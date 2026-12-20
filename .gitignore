@@ -1,0 +1,11 @@
+dashboard/.venv/
+dashboard/instance/
+*.db
+*.sqlite3
+exif/.secret_key
+*.secret_key
+.env
+__pycache__/
+*.pyc
+.DS_Store
+~$*

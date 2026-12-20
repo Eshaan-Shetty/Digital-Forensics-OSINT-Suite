@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sign in{% endblock %} · Digital Forensics & OSINT Suite</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+</head>
+<body class="auth-body">
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <main class="auth-split">
+    <section class="auth-manifest" aria-label="Suite">
+      <p class="mark">DF<em>OS</em></p>
+      <div class="auth-manifest-body">
+        <h1>Digital Forensics <span class="brand-gradient">&amp; OSINT Suite</span></h1>
+        <p class="lede">A local workspace for static, non-destructive analysis. Evidence stays on this machine.</p>
+        <ol class="manifest-grid">
+          <li class="manifest-card">
+            <div class="manifest-card-head">
+              <span class="manifest-idx">01</span>
+              <span class="manifest-status is-live">Live</span>
+            </div>
+            <h3>StegaCrypt Engine</h3>
+            <p>AES-256-CBC payload hiding in PNG/JPG images, PDFs, WAV/MP3 audio and MP4/AVI video.</p>
+          </li>
+          <li class="manifest-card">
+            <div class="manifest-card-head">
+              <span class="manifest-idx">02</span>
+              <span class="manifest-status is-live">Live</span>
+            </div>
+            <h3>EXIFInspector</h3>
+            <p>Camera telemetry, MakerNotes and offline rational DMS-to-decimal GPS coordinates.</p>
+          </li>
+          <li class="manifest-card">
+            <div class="manifest-card-head">
+              <span class="manifest-idx">03</span>
+              <span class="manifest-status">Standby</span>
+            </div>
+            <h3>WhatsApp Forensics</h3>
+            <p>Local chat export parser for message timelines, deletions and IOC indicators.</p>
+          </li>
+          <li class="manifest-card">
+            <div class="manifest-card-head">
+              <span class="manifest-idx">04</span>
+              <span class="manifest-status">Standby</span>
+            </div>
+            <h3>PyTriage</h3>
+            <p>Static MD5, SHA-1 and SHA-256 file hashing with magic-byte spoofing checks.</p>
+          </li>
+        </ol>
+      </div>
+      <div class="auth-highlights" aria-label="Suite guarantees">
+        <div>
+          <strong>AES-256-CBC</strong>
+          <span>Client-side payload encryption</span>
+        </div>
+        <div>
+          <strong>EXIF + GPS</strong>
+          <span>Camera metadata &amp; coordinates</span>
+        </div>
+        <div>
+          <strong>Self-Contained</strong>
+          <span>No third-party evidence APIs</span>
+        </div>
+      </div>
+    </section>
+    <section class="auth-panel">
+      {% block panel %}{% endblock %}
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StegaCrypt — Hide Messages in Plain Sight</title>
+    <meta name="description"
+        content="A powerful client-side steganography tool to conceal secret messages inside images and PDF files. Secure, private and runs entirely in your browser." />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet" />
+    <link rel="icon" href="encryption.png" type="image/png" />
+    <link rel="stylesheet" href="splash.css" />
+</head>
+
+<body>
+
+    <!-- ── Cybersecurity Particle Network Background ── -->
+    <canvas id="cyberCanvas" aria-hidden="true"></canvas>
+
+    <!-- ── Animated Background Orbs ── -->
+    <div class="bg-orbs" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+        <div class="orb orb-5"></div>
+    </div>
+
+    <!-- ── Navigation ── -->
+    <nav class="navbar" id="navbar">
+        <a href="splash.html" class="nav-brand">
+            <span class="nav-name"><span class="brand-stega">Stega</span><span class="brand-crypt">Crypt</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="index.html">Launch Tool</a>
+            <span id="splashUserBadge" class="nav-user-pill" style="display:none;" title="Signed in investigator">
+                <span aria-hidden="true">👤</span>
+                <span id="splashNavUsername">Lead Investigator</span>
+            </span>
+            <a href="/" id="dashboardNavLink">Dashboard</a>
+            <button type="button" id="logoutBtn" class="btn-nav-logout">Logout</button>
+        </div>
+    </nav>
+
+    <!-- ══════════════ HERO SECTION ══════════════ -->
+    <section class="hero" id="hero">
+        <div class="hero-badge animate-in">
+            <span class="badge-dot"></span>
+            Client-Side · No Data Leaves Your Device
+        </div>
+
+        <h1 class="hero-title animate-in delay-1">
+            Hide Messages<br />
+            <span class="gradient-text">In Plain Sight</span>
+        </h1>
+
+        <p class="hero-subtitle animate-in delay-2">
+            Conceal secret messages inside images (PNG/BMP/JPG), PDF documents, WAV/MP3 audio and MP4/AVI video
+            using advanced forensic steganography — secured with authenticated AES-256-CBC encryption and PBKDF2 key derivation.
+        </p>
+
+        <div class="hero-actions animate-in delay-3">
+            <a href="index.html" class="btn-primary">
+                Launch Tool
+            </a>
+            <a href="#how-it-works" class="btn-secondary">
+                Learn More
+            </a>
+        </div>
+
+        <div class="hero-stats animate-in delay-4">
+            <div class="stat">
+                <div class="stat-value">4</div>
+                <div class="stat-label">Carriers (Img/PDF/Audio/Video)</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat">
+                <div class="stat-value">AES-256</div>
+                <div class="stat-label">PBKDF2 Key Derivation</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat">
+                <div class="stat-value">100%</div>
+                <div class="stat-label">Client-Side Privacy</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════ FEATURES ══════════════ -->
+    <section class="features" id="features">
+        <div class="section-header">
+            <span class="section-badge">Forensic Capabilities</span>
+            <h2>Multi-Carrier Steganography Engine</h2>
+            <p>API-independent forensic steganography supporting Images, PDFs, WAV/MP3 Audio &amp; MP4/AVI Video</p>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-card glass">
+                <div class="feature-icon">🖼️</div>
+                <h3>Image Steganography</h3>
+                <p>24-bit RGB LSB spatial domain embedding for lossless PNG &amp; BMP, plus EOF trailer encapsulation
+                    past standard 0xFFD9 markers for JPEG images.</p>
+            </div>
+
+            <div class="feature-card glass">
+                <div class="feature-icon">📄</div>
+                <h3>PDF Steganography</h3>
+                <p>Embed hidden encrypted payloads past the PDF %%EOF trailer. Documents remain fully readable and valid
+                    in any standard PDF viewer.</p>
+            </div>
+
+            <div class="feature-card glass">
+                <div class="feature-icon">🎵</div>
+                <h3>WAV &amp; MP3 Audio</h3>
+                <p>LSB manipulation of linear 16-bit PCM audio samples inside RIFF data subchunks, with automatic in-browser MP3 conversion for imperceptible acoustic hiding.</p>
+            </div>
+
+            <div class="feature-card glass">
+                <div class="feature-icon">🎬</div>
+                <h3>MP4 &amp; AVI Video</h3>
+                <p>Chunk-trailer injection for video containers (MP4 ISOBMFF and AVI RIFF) preserving full playback
+                    integrity in HTML5 and desktop players.</p>
+            </div>
+
+            <div class="feature-card glass">
+                <div class="feature-icon">🔐</div>
+                <h3>AES-256 Encryption</h3>
+                <p>Hardware-accelerated WebCrypto encryption with PBKDF2 key derivation and random initialization vectors (IV) for robust payload confidentiality.</p>
+            </div>
+
+            <div class="feature-card glass">
+                <div class="feature-icon">🛡️</div>
+                <h3>100% Client-Side Privacy</h3>
+                <p>Zero external server calls or cloud uploads. All carrier parsing, steganographic encoding and cryptographic operations execute strictly inside your local browser sandbox.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════ HOW IT WORKS ══════════════ -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="section-header">
+            <span class="section-badge">Process</span>
+            <h2>How It Works</h2>
+            <p>Three simple steps to hide and reveal secret messages</p>
+        </div>
+
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">01</div>
+                <div class="step-content">
+                    <h3>Upload &amp; Write</h3>
+                    <p>Choose a cover file (Image, PDF, WAV/MP3 Audio, or MP4/AVI Video), then type your secret message.</p>
+                </div>
+            </div>
+
+            <div class="step-connector"></div>
+
+            <div class="step">
+                <div class="step-number">02</div>
+                <div class="step-content">
+                    <h3>Encode & Download</h3>
+                    <p>Click Encode — a unique key is auto-generated and your message is hidden inside the file.
+                        Download the encoded file instantly.</p>
+                </div>
+            </div>
+
+            <div class="step-connector"></div>
+
+            <div class="step">
+                <div class="step-number">03</div>
+                <div class="step-content">
+                    <h3>Share & Decode</h3>
+                    <p>Send the encoded file and key to your recipient. They upload the file, enter the key and the
+                        hidden message is revealed.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════ SECURITY SECTION ══════════════ -->
+    <section class="security" id="security">
+        <div class="security-inner glass">
+            <div class="security-text">
+                <span class="section-badge">Privacy First</span>
+                <h2>Your Data Never Leaves Your Browser</h2>
+                <p>StegaCrypt processes all media carriers and steganographic payloads strictly client-side. No secret message content or media files are ever transmitted or stored on any server.</p>
+                <ul class="security-list">
+                    <li><span class="check">✓</span> No file uploads to any server</li>
+                    <li><span class="check">✓</span> No message content is stored</li>
+                    <li><span class="check">✓</span> No cookies or tracking</li>
+                    <li><span class="check">✓</span> Works fully offline after first load</li>
+                    <li><span class="check">✓</span> Open source and auditable</li>
+                </ul>
+            </div>
+            <div class="security-visual">
+                <div class="shield">
+                    <div class="shield-icon">🛡️</div>
+                    <div class="shield-ring"></div>
+                    <div class="shield-ring ring-2"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════ CTA SECTION ══════════════ -->
+    <section class="cta-section">
+        <div class="cta-inner">
+            <h2>Ready to Hide Your First Message?</h2>
+            <p>No installation. Just open the tool and start encoding.</p>
+            <a href="index.html" class="btn-primary btn-lg">
+                Open Steganography Tool
+            </a>
+        </div>
+    </section>
+
+    <!-- ══════════════ FOOTER ══════════════ -->
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="brand-stega">Stega</span><span class="brand-crypt">Crypt</span>
+            </div>
+            <p class="footer-credit">Built by Eshaan Shetty &mdash; MCA Major Project (Steganography Engine)</p>
+        </div>
+    </footer>
+
+    <!-- ── Scroll Reveal Script ── -->
+    <script>
+        // Navbar background on scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // Intersection Observer for scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+        document.querySelectorAll('.feature-card, .step, .security-inner, .cta-inner').forEach(el => {
+            el.classList.add('scroll-reveal');
+            observer.observe(el);
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(link => {
+            link.addEventListener('click', e => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    </script>
+
+    <!-- ── Particle Network Background ── -->
+    <script>
+        (() => {
+            const canvas = document.getElementById('cyberCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height, particles = [];
+
+            // configuration (matching tsParticles config)
+            const CONFIG = {
+                particleCount: 160,
+                particleSize: 4,
+                particleColor: { r: 212, g: 225, b: 255 },  // #D4E1FF
+                particleOpacity: 0.5,
+                linkDistance: 200,
+                linkColor: { r: 212, g: 225, b: 255 },      // #D4E1FF
+                linkOpacity: 0.6,
+                linkWidth: 2,
+                moveSpeed: 3,
+                mouseRepulseDistance: 100,
+                mouseRepulseDuration: 0.4,
+                densityArea: 300
+            };
+
+            const mouse = { x: -9999, y: -9999 };
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                adjustParticleCount();
+            }
+
+            function adjustParticleCount() {
+                // Density-based count like tsParticles
+                const area = width * height;
+                const targetCount = Math.floor((area / (CONFIG.densityArea * CONFIG.densityArea)) * CONFIG.particleCount);
+                const count = Math.min(Math.max(targetCount, 40), 300);
+
+                while (particles.length < count) {
+                    particles.push(createParticle());
+                }
+                while (particles.length > count) {
+                    particles.pop();
+                }
+            }
+
+            function createParticle(x, y) {
+                // Random direction
+                const angle = Math.random() * Math.PI * 2;
+                const speed = CONFIG.moveSpeed * (0.5 + Math.random() * 0.5);
+                return {
+                    x: x !== undefined ? x : Math.random() * width,
+                    y: y !== undefined ? y : Math.random() * height,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: CONFIG.particleSize,
+                    opacity: CONFIG.particleOpacity
+                };
+            }
+
+            function updateParticles() {
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+
+                    // Mouse repulse
+                    if (mouse.x !== -9999) {
+                        const dx = p.x - mouse.x;
+                        const dy = p.y - mouse.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < CONFIG.mouseRepulseDistance) {
+                            const force = (CONFIG.mouseRepulseDistance - dist) / CONFIG.mouseRepulseDistance;
+                            const angle = Math.atan2(dy, dx);
+                            const repulseForce = force * 6;
+                            p.vx += Math.cos(angle) * repulseForce;
+                            p.vy += Math.sin(angle) * repulseForce;
+                        }
+                    }
+
+                    // Clamp max velocity
+                    const currentSpeed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+                    const maxSpeed = CONFIG.moveSpeed * 3;
+                    if (currentSpeed > maxSpeed) {
+                        p.vx = (p.vx / currentSpeed) * maxSpeed;
+                        p.vy = (p.vy / currentSpeed) * maxSpeed;
+                    }
+
+                    // Gradually return to normal speed
+                    if (currentSpeed > CONFIG.moveSpeed) {
+                        const decay = 1 - CONFIG.mouseRepulseDuration * 0.02;
+                        p.vx *= decay;
+                        p.vy *= decay;
+
+                        // Don't let it slow below base speed
+                        const newSpeed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+                        if (newSpeed < CONFIG.moveSpeed * 0.5) {
+                            const angle = Math.atan2(p.vy, p.vx);
+                            p.vx = Math.cos(angle) * CONFIG.moveSpeed * 0.5;
+                            p.vy = Math.sin(angle) * CONFIG.moveSpeed * 0.5;
+                        }
+                    }
+
+                    // Move
+                    p.x += p.vx * 0.15;
+                    p.y += p.vy * 0.15;
+
+                    // Bounce off edges
+                    if (p.x < 0) {
+                        p.x = 0;
+                        p.vx = Math.abs(p.vx);
+                    } else if (p.x > width) {
+                        p.x = width;
+                        p.vx = -Math.abs(p.vx);
+                    }
+
+                    if (p.y < 0) {
+                        p.y = 0;
+                        p.vy = Math.abs(p.vy);
+                    } else if (p.y > height) {
+                        p.y = height;
+                        p.vy = -Math.abs(p.vy);
+                    }
+                }
+            }
+
+            function drawParticles() {
+                const { r, g, b } = CONFIG.particleColor;
+                const lr = CONFIG.linkColor.r;
+                const lg = CONFIG.linkColor.g;
+                const lb = CONFIG.linkColor.b;
+
+                // Draw links first (behind particles)
+                ctx.lineWidth = CONFIG.linkWidth;
+
+                for (let i = 0; i < particles.length; i++) {
+                    const a = particles[i];
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const bP = particles[j];
+                        const dx = a.x - bP.x;
+                        const dy = a.y - bP.y;
+
+                        // Quick bounding check
+                        if (Math.abs(dx) > CONFIG.linkDistance || Math.abs(dy) > CONFIG.linkDistance) continue;
+
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < CONFIG.linkDistance) {
+                            const opacity = (1 - dist / CONFIG.linkDistance) * CONFIG.linkOpacity;
+                            ctx.beginPath();
+                            ctx.moveTo(a.x, a.y);
+                            ctx.lineTo(bP.x, bP.y);
+                            ctx.strokeStyle = `rgba(${lr}, ${lg}, ${lb}, ${opacity})`;
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                // Draw particles on top
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.opacity})`;
+                    ctx.fill();
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                updateParticles();
+                drawParticles();
+                requestAnimationFrame(animate);
+            }
+
+            // Event listeners
+            window.addEventListener('mousemove', e => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+
+            window.addEventListener('mouseleave', () => {
+                mouse.x = -9999;
+                mouse.y = -9999;
+            });
+
+            window.addEventListener('resize', () => {
+                resize();
+            });
+
+            resize();
+            animate();
+        })();
+    </script>
+
+    <!-- ── Authentication & User Session ── -->
+    <script>
+        (() => {
+            const API_BASE = window.location.pathname.startsWith('/stegacrypt/') ? '' : 'http://127.0.0.1:5050';
+            const dashLink = document.getElementById('dashboardNavLink');
+            if (dashLink) {
+                dashLink.href = API_BASE ? `${API_BASE}/` : '/';
+            }
+
+            const splashUserBadge = document.getElementById('splashUserBadge');
+            const splashNavUsername = document.getElementById('splashNavUsername');
+
+            function renderSplashUser() {
+                if (localStorage.getItem('stegacrypt_logged_in') !== 'true') return;
+                if (!splashUserBadge || !splashNavUsername) return;
+                const displayName = localStorage.getItem('stegacrypt_display_name') || localStorage.getItem('stegacrypt_username') || 'Investigator';
+                splashNavUsername.textContent = displayName;
+                splashUserBadge.title = 'Signed in investigator';
+                splashUserBadge.style.display = 'inline-flex';
+            }
+
+            async function syncSession() {
+                try {
+                    const res = await fetch(`${API_BASE}/api/auth/session`, { credentials: 'same-origin' });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.logged_in && data.user) {
+                            localStorage.setItem('stegacrypt_logged_in', 'true');
+                            localStorage.setItem('stegacrypt_username', data.user.username);
+                            localStorage.setItem('stegacrypt_display_name', data.user.display_name);
+                            localStorage.setItem('stegacrypt_role', data.user.role);
+                            localStorage.setItem('stegacrypt_role_label', data.user.role_label || 'Investigator');
+                            localStorage.setItem('stegacrypt_auth_mode', 'online');
+                            renderSplashUser();
+                            return;
+                        }
+                    }
+                } catch (_) { }
+
+                if (localStorage.getItem('stegacrypt_logged_in') !== 'true') {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                renderSplashUser();
+            }
+
+            syncSession();
+
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    try {
+                        await fetch(`${API_BASE}/api/auth/logout`, { method: 'POST', credentials: 'same-origin' });
+                    } catch (_) { }
+                    localStorage.removeItem('stegacrypt_logged_in');
+                    localStorage.removeItem('stegacrypt_username');
+                    localStorage.removeItem('stegacrypt_display_name');
+                    localStorage.removeItem('stegacrypt_role');
+                    localStorage.removeItem('stegacrypt_role_label');
+                    localStorage.removeItem('stegacrypt_auth_mode');
+                    window.location.href = 'login.html';
+                });
+            }
+        })();
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,29 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block panel %}
+  <form class="auth-form" method="post" action="{{ url_for('auth.login') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <p class="eyebrow">Investigator access</p>
+    <h2>Sign in</h2>
+    <p class="form-intro">Open the forensics dashboard. Analysis modules stay on this server and do not call outside services.</p>
+    {% include "flashes.html" %}
+    <label class="field">
+      <span>Username</span>
+      <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required value="{{ username }}">
+    </label>
+    <label class="field">
+      <span>Password</span>
+      <span class="field-row">
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="text-button" type="button" data-reveal="password">Show</button>
+      </span>
+    </label>
+    <button class="primary" type="submit">Enter workspace</button>
+  </form>
+  <aside class="seed">
+    <p>Seeded lead account for this workstation</p>
+    <p class="seed-cred"><code>{{ seed_username }}</code><span>{{ seed_password }}</span></p>
+  </aside>
+  <p class="switch">Authorized personnel only. Contact a Lead Investigator for an account.</p>
+{% endblock %}

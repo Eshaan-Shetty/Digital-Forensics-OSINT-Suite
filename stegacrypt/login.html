@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - StegaCrypt</title>
+    <meta name="description" content="Login to StegaCrypt to conceal secret messages inside images and PDF files." />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet" />
+    <link rel="icon" href="encryption.png" type="image/png" />
+    <link rel="stylesheet" href="splash.css" />
+    <style>
+        .login-container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-box {
+            width: 100%;
+            max-width: 440px;
+            padding: 38px 36px 34px;
+            border-radius: 24px;
+            text-align: center;
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .auth-header {
+            margin-bottom: 24px;
+        }
+
+        .auth-header h2 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .auth-header p {
+            color: var(--text-secondary);
+            font-size: 13.5px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-glass);
+            background: rgba(255, 255, 255, 0.5);
+            font-family: var(--sans);
+            font-size: 13.5px;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.85);
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .password-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-wrap .form-control {
+            padding-right: 44px;
+        }
+
+        .pwd-toggle {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            opacity: 0.6;
+            transition: opacity 0.2s, color 0.2s;
+            line-height: 1;
+        }
+
+        .pwd-toggle:hover {
+            opacity: 1;
+            color: var(--accent-blue);
+        }
+
+        .eye-icon {
+            display: block;
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            pointer-events: none;
+        }
+
+        .btn-auth {
+            width: 100%;
+            margin-top: 8px;
+            justify-content: center;
+        }
+
+        .auth-switch {
+            margin-top: 20px;
+            font-size: 13.5px;
+            color: var(--text-secondary);
+        }
+
+        .auth-switch a {
+            color: var(--accent-blue);
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .auth-switch a:hover {
+            color: var(--accent-purple);
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 12.5px;
+            margin-bottom: 14px;
+            display: none;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            text-align: left;
+        }
+
+        .success-msg {
+            color: #059669;
+            font-size: 12.5px;
+            margin-bottom: 14px;
+            display: none;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            text-align: left;
+        }
+
+        .seed-box {
+            background: rgba(255, 255, 255, 0.4);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin: 18px 0 0;
+            text-align: left;
+            font-size: 11.5px;
+        }
+
+        .seed-title {
+            font-weight: 700;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 10px;
+            margin-bottom: 4px;
+        }
+
+        .seed-content {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-secondary);
+            font-family: var(--mono);
+            font-size: 11px;
+        }
+
+        .seed-content code {
+            color: var(--text-primary);
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.05);
+            padding: 1px 5px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── Cybersecurity Particle Network Background ── -->
+    <canvas id="cyberCanvas" aria-hidden="true"></canvas>
+
+    <!-- ── Animated Background Orbs ── -->
+    <div class="bg-orbs" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+        <div class="orb orb-5"></div>
+    </div>
+
+    <nav class="navbar" id="navbar">
+        <a href="login.html" class="nav-brand">
+            <span class="nav-name"><span class="brand-stega">Stega</span><span class="brand-crypt">Crypt</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="/" id="mainSuiteLink">&larr; Main Suite</a>
+        </div>
+    </nav>
+
+    <div class="login-container">
+        <div class="auth-box glass">
+            <div class="auth-header">
+                <h2>Welcome to <span class="nav-name"><span class="brand-stega">Stega</span><span
+                            class="brand-crypt">Crypt</span></span></h2>
+                <p id="auth-subtitle">Sign in to access the steganography engine.</p>
+            </div>
+
+            <div id="error-message" class="error-msg">Invalid credentials.</div>
+
+            <form id="auth-form">
+                <div class="form-group">
+                    <label for="username" id="username-label">Investigator Identifier</label>
+                    <input type="text" id="username" class="form-control" placeholder="Username (e.g. investigator)"
+                        required autocomplete="username" />
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Passphrase</label>
+                    <div class="password-wrap">
+                        <input type="password" id="password" class="form-control" placeholder="Enter Passphrase" required autocomplete="current-password" />
+                        <button type="button" class="pwd-toggle" onclick="toggleAuthPassword('password', this)" title="Show/Hide passphrase" aria-label="Toggle password visibility">
+                            <svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary btn-auth" id="auth-btn">Sign In to Workspace</button>
+            </form>
+
+            <div class="seed-box" id="seed-box">
+                <div class="seed-title">Workstation Default Credentials</div>
+                <div class="seed-content">
+                    <span>ID: <code>investigator</code></span>
+                    <span>Passphrase: <code>Forensics.Local</code></span>
+                </div>
+            </div>
+
+            <div class="auth-switch" style="font-size: 12px;">
+                <span>Authorized personnel only. Contact a Lead Investigator to provision an account.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Particle Network Background Script ── -->
+    <script>
+        (() => {
+            const canvas = document.getElementById('cyberCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height, particles = [];
+
+            const CONFIG = {
+                particleCount: 160,
+                particleSize: 4,
+                particleColor: { r: 212, g: 225, b: 255 },
+                particleOpacity: 0.5,
+                linkDistance: 200,
+                linkColor: { r: 212, g: 225, b: 255 },
+                linkOpacity: 0.6,
+                linkWidth: 2,
+                moveSpeed: 3,
+                mouseRepulseDistance: 100,
+                mouseRepulseDuration: 0.4,
+                densityArea: 300
+            };
+
+            const mouse = { x: -9999, y: -9999 };
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                adjustParticleCount();
+            }
+
+            function adjustParticleCount() {
+                const area = width * height;
+                const targetCount = Math.floor((area / (CONFIG.densityArea * CONFIG.densityArea)) * CONFIG.particleCount);
+                const count = Math.min(Math.max(targetCount, 40), 300);
+
+                while (particles.length < count) {
+                    particles.push(createParticle());
+                }
+                while (particles.length > count) {
+                    particles.pop();
+                }
+            }
+
+            function createParticle(x, y) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = CONFIG.moveSpeed * (0.5 + Math.random() * 0.5);
+                return {
+                    x: x !== undefined ? x : Math.random() * width,
+                    y: y !== undefined ? y : Math.random() * height,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: CONFIG.particleSize,
+                    opacity: CONFIG.particleOpacity
+                };
+            }
+
+            function updateParticles() {
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+
+                    if (mouse.x !== -9999) {
+                        const dx = p.x - mouse.x;
+                        const dy = p.y - mouse.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < CONFIG.mouseRepulseDistance) {
+                            const force = (CONFIG.mouseRepulseDistance - dist) / CONFIG.mouseRepulseDistance;
+                            const angle = Math.atan2(dy, dx);
+                            const repulseForce = force * 6;
+                            p.vx += Math.cos(angle) * repulseForce;
+                            p.vy += Math.sin(angle) * repulseForce;
+                        }
+                    }
+
+                    const currentSpeed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+                    const maxSpeed = CONFIG.moveSpeed * 3;
+                    if (currentSpeed > maxSpeed) {
+                        p.vx = (p.vx / currentSpeed) * maxSpeed;
+                        p.vy = (p.vy / currentSpeed) * maxSpeed;
+                    }
+
+                    if (currentSpeed > CONFIG.moveSpeed) {
+                        const decay = 1 - CONFIG.mouseRepulseDuration * 0.02;
+                        p.vx *= decay;
+                        p.vy *= decay;
+
+                        const newSpeed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+                        if (newSpeed < CONFIG.moveSpeed * 0.5) {
+                            const angle = Math.atan2(p.vy, p.vx);
+                            p.vx = Math.cos(angle) * CONFIG.moveSpeed * 0.5;
+                            p.vy = Math.sin(angle) * CONFIG.moveSpeed * 0.5;
+                        }
+                    }
+
+                    p.x += p.vx * 0.15;
+                    p.y += p.vy * 0.15;
+
+                    if (p.x < 0) {
+                        p.x = 0;
+                        p.vx = Math.abs(p.vx);
+                    } else if (p.x > width) {
+                        p.x = width;
+                        p.vx = -Math.abs(p.vx);
+                    }
+
+                    if (p.y < 0) {
+                        p.y = 0;
+                        p.vy = Math.abs(p.vy);
+                    } else if (p.y > height) {
+                        p.y = height;
+                        p.vy = -Math.abs(p.vy);
+                    }
+                }
+            }
+
+            function drawParticles() {
+                const { r, g, b } = CONFIG.particleColor;
+                const lr = CONFIG.linkColor.r;
+                const lg = CONFIG.linkColor.g;
+                const lb = CONFIG.linkColor.b;
+
+                ctx.lineWidth = CONFIG.linkWidth;
+
+                for (let i = 0; i < particles.length; i++) {
+                    const a = particles[i];
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const bP = particles[j];
+                        const dx = a.x - bP.x;
+                        const dy = a.y - bP.y;
+
+                        if (Math.abs(dx) > CONFIG.linkDistance || Math.abs(dy) > CONFIG.linkDistance) continue;
+
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < CONFIG.linkDistance) {
+                            const opacity = (1 - dist / CONFIG.linkDistance) * CONFIG.linkOpacity;
+                            ctx.beginPath();
+                            ctx.moveTo(a.x, a.y);
+                            ctx.lineTo(bP.x, bP.y);
+                            ctx.strokeStyle = `rgba(${lr}, ${lg}, ${lb}, ${opacity})`;
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${p.opacity})`;
+                    ctx.fill();
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                updateParticles();
+                drawParticles();
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('mousemove', e => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+
+            window.addEventListener('mouseleave', () => {
+                mouse.x = -9999;
+                mouse.y = -9999;
+            });
+
+            window.addEventListener('resize', resize);
+
+            resize();
+            animate();
+        })();
+    </script>
+
+    <!-- ── Authentication Logic ── -->
+    <script>
+        const API_BASE = window.location.origin.includes(':5050') ? '' : 'http://127.0.0.1:5050';
+
+        const authForm = document.getElementById('auth-form');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const authBtn = document.getElementById('auth-btn');
+        const errorMsg = document.getElementById('error-message');
+
+        const EYE_OPEN_SVG = `<svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+        const EYE_CLOSED_SVG = `<svg class="eye-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`;
+
+        // Toggle password show/hide with clean SVG icon
+        function toggleAuthPassword(id, btn) {
+            const input = document.getElementById(id);
+            if (!input) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.innerHTML = EYE_CLOSED_SVG;
+            } else {
+                input.type = 'password';
+                btn.innerHTML = EYE_OPEN_SVG;
+            }
+        }
+
+        // Form Submission (Authorized Login Only)
+        authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = usernameInput.value.trim().toLowerCase();
+            const password = passwordInput.value;
+
+            errorMsg.style.display = 'none';
+            authBtn.disabled = true;
+            authBtn.textContent = 'Verifying credentials...';
+
+            // 1. Try Online Login via Centralized Forensics Suite Backend
+            try {
+                const res = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ username, password }),
+                    signal: AbortSignal.timeout(3500)
+                });
+
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    localStorage.setItem('stegacrypt_logged_in', 'true');
+                    localStorage.setItem('stegacrypt_username', data.user.username);
+                    localStorage.setItem('stegacrypt_display_name', data.user.display_name);
+                    localStorage.setItem('stegacrypt_role', data.user.role);
+                    localStorage.setItem('stegacrypt_role_label', data.user.role_label || 'Investigator');
+                    localStorage.setItem('stegacrypt_auth_mode', 'online');
+
+                    window.location.href = 'splash.html';
+                    return;
+                } else {
+                    errorMsg.textContent = data.message || 'Invalid identifier or passphrase.';
+                    errorMsg.style.display = 'block';
+                    authBtn.disabled = false;
+                    authBtn.textContent = 'Sign In to Workspace';
+                    return;
+                }
+            } catch (fetchErr) {
+                console.warn('Backend unavailable, trying offline fallback:', fetchErr);
+            }
+
+            // 2. Offline Station Fallback (Seeded Lead Account)
+            if (username === 'investigator' && password === 'Forensics.Local') {
+                localStorage.setItem('stegacrypt_logged_in', 'true');
+                localStorage.setItem('stegacrypt_username', username);
+                localStorage.setItem('stegacrypt_display_name', 'Lead Investigator');
+                localStorage.setItem('stegacrypt_role', 'lead');
+                localStorage.setItem('stegacrypt_role_label', 'Lead investigator');
+                localStorage.setItem('stegacrypt_auth_mode', 'offline');
+
+                window.location.href = 'splash.html';
+            } else {
+                errorMsg.textContent = 'Invalid identifier or passphrase.';
+                errorMsg.style.display = 'block';
+                authBtn.disabled = false;
+                authBtn.textContent = 'Sign In to Workspace';
+            }
+        });
+
+        // Check if already logged in (via Flask session or localStorage)
+        const mainSuiteLink = document.getElementById('mainSuiteLink');
+        if (mainSuiteLink && !window.location.origin.includes(':5050')) {
+            mainSuiteLink.href = 'http://127.0.0.1:5050/';
+        }
+        (async () => {
+            try {
+                const res = await fetch(`${API_BASE}/api/auth/session`, { credentials: 'same-origin' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.logged_in && data.user) {
+                        localStorage.setItem('stegacrypt_logged_in', 'true');
+                        localStorage.setItem('stegacrypt_username', data.user.username);
+                        localStorage.setItem('stegacrypt_display_name', data.user.display_name);
+                        localStorage.setItem('stegacrypt_role', data.user.role);
+                        localStorage.setItem('stegacrypt_role_label', data.user.role_label || 'Investigator');
+                        localStorage.setItem('stegacrypt_auth_mode', 'online');
+                        window.location.href = 'splash.html';
+                        return;
+                    }
+                }
+            } catch (_) { }
+            if (localStorage.getItem('stegacrypt_logged_in') === 'true') {
+                window.location.href = 'splash.html';
+            }
+        })();
+    </script>
+</body>
+
+</html>

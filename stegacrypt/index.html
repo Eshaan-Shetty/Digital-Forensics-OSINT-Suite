@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StegaCrypt — Multi-Carrier Steganography Suite</title>
+    <meta name="description"
+        content="Conceal secret messages inside images (PNG/BMP/JPG), PDF documents, WAV/MP3 audio and MP4/AVI video with AES-256-CBC encryption & PBKDF2 key derivation — fully client-side." />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet" />
+    <link rel="icon" href="encryption.png" type="image/png" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ── Cybersecurity Particle Network Background ── -->
+    <canvas id="cyberCanvas" aria-hidden="true"></canvas>
+
+    <!-- ── Animated Background Orbs ── -->
+    <div class="bg-orbs" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+        <div class="orb orb-5"></div>
+    </div>
+
+    <!-- ── Navigation ── -->
+    <nav class="navbar" id="navbar">
+        <a href="splash.html" class="nav-brand">
+            <span class="nav-name"><span class="brand-stega">Stega</span><span class="brand-crypt">Crypt</span></span>
+        </a>
+        <div class="nav-links" style="gap: 12px;">
+            <a href="splash.html" class="nav-link-dash">&larr; Overview</a>
+            <span id="userBadge" class="user-pill" title="Signed in investigator">
+                <span aria-hidden="true">👤</span>
+                <span id="navUsername">investigator</span>
+            </span>
+            <a href="/" id="dashboardNavLink" class="nav-link-dash">Dashboard</a>
+            <button type="button" id="logoutBtn" class="btn-logout">Sign Out</button>
+        </div>
+    </nav>
+
+    <header class="tool-header">
+        <div class="logo-badge animate-in"><span class="dot"></span> Client-Side Forensics Suite</div>
+        <h1 class="animate-in delay-1">StegaCrypt Engine</h1>
+        <p class="tagline animate-in delay-2">Multi-Carrier Steganography Engine (Images, PDFs, WAV/MP3 Audio, MP4/AVI
+            Video) with AES-256-CBC &amp; PBKDF2 Key Derivation
+        </p>
+    </header>
+
+    <div class="card animate-in delay-3">
+
+        <!-- ── Mode Switcher (Multi-Carrier Forensic Engine) ──────────────── -->
+        <div class="mode-switcher">
+            <button class="mode-btn active" id="modeImage" onclick="switchMode('image')">
+                <span>🖼️</span> Image (PNG/BMP/JPG)
+            </button>
+            <button class="mode-btn" id="modePDF" onclick="switchMode('pdf')">
+                <span>📄</span> PDF Document (PDF)
+            </button>
+            <button class="mode-btn" id="modeAudio" onclick="switchMode('audio')">
+                <span>🎵</span> Audio (WAV/MP3)
+            </button>
+            <button class="mode-btn" id="modeVideo" onclick="switchMode('video')">
+                <span>🎬</span> Video (MP4/AVI)
+            </button>
+        </div>
+
+        <!-- ── Encode / Decode Tabs ──────────────────────────────────────── -->
+        <div class="tabs" id="carrierTabs">
+            <div class="tab active" id="tab-encode" onclick="switchTab('encode')">
+                <span class="tab-icon">🔒</span>Encode
+            </div>
+            <div class="tab" id="tab-decode" onclick="switchTab('decode')">
+                <span class="tab-icon">🔓</span>Decode
+            </div>
+        </div>
+
+        <!-- ══════════════ IMAGE MODE AREA ══════════════════════════════════ -->
+        <div id="imageModeArea">
+
+            <!-- IMAGE ENCODE -->
+            <div id="img-encodeSection" class="section active">
+                <div class="field">
+                    <label>Cover Image (PNG / BMP / JPG)</label>
+                    <div class="file-drop" id="encodeDropZone">
+                        <input type="file" id="encodeImage" accept="image/png,image/jpeg,image/bmp"
+                            onchange="onEncodeImageChange()" />
+                        <div class="file-drop-icon">🖼️</div>
+                        <div class="file-drop-text">Drop image here or <span>browse</span></div>
+                        <div class="file-name" id="encodeFileName"></div>
+                    </div>
+                    <div class="preview-wrap" id="encodePreviewWrap">
+                        <img id="encodePreview" alt="Cover image preview" />
+                    </div>
+                    <div id="imgCarrierBadge" class="carrier-badge" style="display:none;"></div>
+                    <div class="capacity-wrap" id="capacityWrap">
+                        <div class="capacity-label">
+                            <span>Message capacity used</span>
+                            <span id="capacityPct">0%</span>
+                        </div>
+                        <div class="capacity-bar-bg">
+                            <div class="capacity-bar" id="capacityBar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Secret Message</label>
+                    <textarea id="encodeText" placeholder="Type your secret message here…"
+                        oninput="updateCapacity()"></textarea>
+                    <div class="char-info">
+                        <span class="char-count" id="charCount">0 chars</span>
+                    </div>
+                </div>
+
+                <!-- AES-256 Cryptography Toggle Card -->
+                <div class="crypto-card">
+                    <div class="crypto-header">
+                        <div class="crypto-title">
+                            <span class="crypto-icon">🔐</span>
+                            <div>
+                                <div class="crypto-name">AES-256-CBC Encryption</div>
+                                <div class="crypto-desc">PBKDF2 Secure Key Derivation</div>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="imgEncryptToggle" checked onchange="toggleEncryptionUI('img')">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div id="imgCryptoControls" class="crypto-controls">
+                        <div class="key-mode-selector">
+                            <button type="button" class="key-mode-btn active" id="imgKeyModeAuto"
+                                onclick="setKeyMode('img', 'auto')">Auto-Generate Key</button>
+                            <button type="button" class="key-mode-btn" id="imgKeyModeCustom"
+                                onclick="setKeyMode('img', 'custom')">Custom Key</button>
+                        </div>
+                        <div id="imgCustomKeyWrap" class="custom-key-wrap" style="display:none;">
+                            <input type="password" id="imgCustomKey" placeholder="Enter custom secret key…"
+                                autocomplete="off">
+                            <button type="button" class="key-toggle" onclick="toggleKeyVisibility('imgCustomKey', this)"
+                                title="Show/Hide key" aria-label="Toggle key visibility"><svg class="eye-icon"
+                                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg></button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="encode()" id="encodeBtn">🔒 &nbsp;Encode Message</button>
+
+                <!-- Post-Encode Result Panel -->
+                <div class="encode-result" id="imgEncodeResult">
+                    <div class="result-title">Encoded Successfully</div>
+
+                    <div class="key-display" id="imgKeyDisplayWrap">
+                        <div class="key-display-label">🔑 Secret Key (AES-256)</div>
+                        <div class="key-display-box">
+                            <span class="key-display-value" id="imgGeneratedKey"></span>
+                            <button class="key-copy-btn" onclick="copyKey('imgGeneratedKey', this)">📋 Copy</button>
+                        </div>
+                        <div class="key-save-hint">⚠️ Save this key — the receiver needs it to decrypt.</div>
+                    </div>
+
+                    <div class="action-group">
+                        <button class="btn-action btn-download" onclick="downloadEncodedImage()">📥 Download
+                            Image</button>
+                    </div>
+
+                    <div class="email-section">
+                        <div class="email-section-label">📧 Share Key via Gmail</div>
+                        <div class="email-input-row">
+                            <input type="email" id="imgReceiverEmail" placeholder="Receiver's email address…" />
+                            <button class="email-send-btn" onclick="sendImageViaGmail()">Open Gmail ✉️</button>
+                        </div>
+                        <div class="email-note">Opens Gmail with the key pre-filled. Attach your downloaded stego image
+                            before sending.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IMAGE DECODE -->
+            <div id="img-decodeSection" class="section">
+                <div class="field">
+                    <label>Encoded Image (PNG / BMP / JPG)</label>
+                    <div class="file-drop" id="decodeDropZone">
+                        <input type="file" id="decodeImage" accept="image/png,image/jpeg,image/bmp"
+                            onchange="onDecodeImageChange()" />
+                        <div class="file-drop-icon">🔍</div>
+                        <div class="file-drop-text">Drop encoded image here or <span>browse</span></div>
+                        <div class="file-name" id="decodeFileName"></div>
+                    </div>
+                    <div class="preview-wrap" id="decodePreviewWrap">
+                        <img id="decodePreview" alt="Encoded image preview" />
+                    </div>
+                </div>
+
+                <div class="field key-field">
+                    <label>🔑 Secret Key <span class="key-hint">(Required if AES-256 encryption was
+                            enabled)</span></label>
+                    <div class="key-input-wrap">
+                        <input type="password" id="decodeKey" placeholder="Enter secret key if encrypted…"
+                            autocomplete="off" />
+                        <button type="button" class="key-toggle" onclick="toggleKeyVisibility('decodeKey', this)"
+                            title="Show/Hide key" aria-label="Toggle key visibility"><svg class="eye-icon"
+                                xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg></button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Revealed Message</label>
+                    <textarea id="decodeText" readonly placeholder="Decoded message will appear here…"></textarea>
+                </div>
+
+                <button class="btn btn-decode" onclick="decode()" id="decodeBtn">🔓 &nbsp;Decode Image</button>
+            </div>
+
+        </div><!-- end #imageModeArea -->
+
+        <!-- ══════════════ PDF MODE AREA ═════════════════════════════════════ -->
+        <div id="pdfModeArea" style="display:none;">
+
+            <!-- PDF ENCODE -->
+            <div id="pdf-encodeSection" class="section active">
+                <div class="field">
+                    <label>Cover PDF File</label>
+                    <div class="file-drop" id="pdfEncodeDropZone">
+                        <input type="file" id="encodePDF" accept="application/pdf,.pdf" onchange="onEncodePDFChange()" />
+                        <div class="file-drop-icon">📄</div>
+                        <div class="file-drop-text">Drop PDF here or <span>browse</span></div>
+                        <div class="file-name" id="pdfEncodeFileName"></div>
+                    </div>
+                    <div class="carrier-badge">PDF Document · EOF Trailer Encapsulation (Post-%%EOF)</div>
+                    <div class="capacity-note" id="pdfCapacityNote" style="display:none;"></div>
+                </div>
+
+                <div class="field">
+                    <label>Secret Message</label>
+                    <textarea id="pdfEncodeMsg" placeholder="Type your secret message here…"
+                        oninput="updatePDFCapacity()"></textarea>
+                    <div class="char-info">
+                        <span class="char-count" id="pdfCharCount">0 chars</span>
+                    </div>
+                </div>
+
+                <!-- AES-256 Cryptography Toggle Card -->
+                <div class="crypto-card">
+                    <div class="crypto-header">
+                        <div class="crypto-title">
+                            <span class="crypto-icon">🔐</span>
+                            <div>
+                                <div class="crypto-name">AES-256-CBC Encryption</div>
+                                <div class="crypto-desc">PBKDF2 Secure Key Derivation</div>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="pdfEncryptToggle" checked onchange="toggleEncryptionUI('pdf')">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div id="pdfCryptoControls" class="crypto-controls">
+                        <div class="key-mode-selector">
+                            <button type="button" class="key-mode-btn active" id="pdfKeyModeAuto"
+                                onclick="setKeyMode('pdf', 'auto')">Auto-Generate Key</button>
+                            <button type="button" class="key-mode-btn" id="pdfKeyModeCustom"
+                                onclick="setKeyMode('pdf', 'custom')">Custom Key</button>
+                        </div>
+                        <div id="pdfCustomKeyWrap" class="custom-key-wrap" style="display:none;">
+                            <input type="password" id="pdfCustomKey" placeholder="Enter custom secret key…"
+                                autocomplete="off">
+                            <button type="button" class="key-toggle" onclick="toggleKeyVisibility('pdfCustomKey', this)"
+                                title="Show/Hide key" aria-label="Toggle key visibility"><svg class="eye-icon"
+                                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg></button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="encodePDF()" id="pdfEncodeBtn">📄 &nbsp;Encode PDF Message</button>
+
+                <!-- Post-Encode Result Panel -->
+                <div class="encode-result" id="pdfEncodeResult">
+                    <div class="result-title">Encoded Successfully</div>
+
+                    <div class="key-display" id="pdfKeyDisplayWrap">
+                        <div class="key-display-label">🔑 Secret Key (AES-256)</div>
+                        <div class="key-display-box">
+                            <span class="key-display-value" id="pdfGeneratedKey"></span>
+                            <button class="key-copy-btn" onclick="copyKey('pdfGeneratedKey', this)">📋 Copy</button>
+                        </div>
+                        <div class="key-save-hint">⚠️ Save this key — the receiver needs it to decrypt.</div>
+                    </div>
+
+                    <div class="action-group">
+                        <button class="btn-action btn-download" onclick="downloadEncodedPDF()">📥 Download PDF</button>
+                    </div>
+
+                    <div class="email-section">
+                        <div class="email-section-label">📧 Share Key via Gmail</div>
+                        <div class="email-input-row">
+                            <input type="email" id="pdfReceiverEmail" placeholder="Receiver's email address…" />
+                            <button class="email-send-btn" onclick="sendPDFViaGmail()">Open Gmail ✉️</button>
+                        </div>
+                        <div class="email-note">Opens Gmail with the key pre-filled. Attach your encoded PDF before
+                            sending.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PDF DECODE -->
+            <div id="pdf-decodeSection" class="section">
+                <div class="field">
+                    <label>Encoded PDF File</label>
+                    <div class="file-drop" id="pdfDecodeDropZone">
+                        <input type="file" id="decodePDF" accept="application/pdf,.pdf" onchange="onDecodePDFChange()" />
+                        <div class="file-drop-icon">🔍</div>
+                        <div class="file-drop-text">Drop encoded PDF here or <span>browse</span></div>
+                        <div class="file-name" id="pdfDecodeFileName"></div>
+                    </div>
+                </div>
+
+                <div class="field key-field">
+                    <label>🔑 Secret Key <span class="key-hint">(Required if AES-256 encryption was
+                            enabled)</span></label>
+                    <div class="key-input-wrap">
+                        <input type="password" id="pdfDecodeKey" placeholder="Enter the secret key if encrypted…"
+                            autocomplete="off" />
+                        <button type="button" class="key-toggle" onclick="toggleKeyVisibility('pdfDecodeKey', this)"
+                            title="Show/Hide key" aria-label="Toggle key visibility"><svg class="eye-icon"
+                                xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg></button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Revealed Message</label>
+                    <textarea id="pdfDecodeText" readonly placeholder="Decoded message will appear here…"></textarea>
+                </div>
+
+                <button class="btn btn-decode" onclick="decodePDF()" id="pdfDecodeBtn">🔓 &nbsp;Decode PDF</button>
+            </div>
+
+        </div><!-- end #pdfModeArea -->
+
+        <!-- ══════════════ AUDIO MODE AREA (WAV) ═════════════════════════════ -->
+        <div id="audioModeArea" style="display:none;">
+
+            <!-- AUDIO ENCODE -->
+            <div id="audio-encodeSection" class="section active">
+                <div class="field">
+                    <label>Cover Audio File (16-bit PCM WAV / MP3)</label>
+                    <div class="file-drop" id="audioEncodeDropZone">
+                        <input type="file" id="encodeAudio" accept=".wav,.mp3,audio/wav,audio/x-wav,audio/mpeg"
+                            onchange="onEncodeAudioChange()" />
+                        <div class="file-drop-icon">🎵</div>
+                        <div class="file-drop-text">Drop WAV or MP3 audio here or <span>browse</span></div>
+                        <div class="file-name" id="audioEncodeFileName"></div>
+                    </div>
+                    <div class="media-preview-wrap" id="audioEncodePreviewWrap">
+                        <audio id="audioEncodePreview" controls></audio>
+                    </div>
+                    <div id="audioSpecsBadge" class="carrier-badge" style="display:none;"></div>
+                    <div class="capacity-wrap" id="audioCapacityWrap">
+                        <div class="capacity-label">
+                            <span>Audio sample capacity used</span>
+                            <span id="audioCapacityPct">0%</span>
+                        </div>
+                        <div class="capacity-bar-bg">
+                            <div class="capacity-bar" id="audioCapacityBar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Secret Message</label>
+                    <textarea id="audioEncodeText" placeholder="Type your secret message here…"
+                        oninput="updateAudioCapacity()"></textarea>
+                    <div class="char-info">
+                        <span class="char-count" id="audioCharCount">0 chars</span>
+                    </div>
+                </div>
+
+                <!-- AES-256 Cryptography Toggle Card -->
+                <div class="crypto-card">
+                    <div class="crypto-header">
+                        <div class="crypto-title">
+                            <span class="crypto-icon">🔐</span>
+                            <div>
+                                <div class="crypto-name">AES-256-CBC Encryption</div>
+                                <div class="crypto-desc">PBKDF2 Secure Key Derivation</div>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="audioEncryptToggle" checked
+                                onchange="toggleEncryptionUI('audio')">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div id="audioCryptoControls" class="crypto-controls">
+                        <div class="key-mode-selector">
+                            <button type="button" class="key-mode-btn active" id="audioKeyModeAuto"
+                                onclick="setKeyMode('audio', 'auto')">Auto-Generate Key</button>
+                            <button type="button" class="key-mode-btn" id="audioKeyModeCustom"
+                                onclick="setKeyMode('audio', 'custom')">Custom Key</button>
+                        </div>
+                        <div id="audioCustomKeyWrap" class="custom-key-wrap" style="display:none;">
+                            <input type="password" id="audioCustomKey" placeholder="Enter custom secret key…"
+                                autocomplete="off">
+                            <button type="button" class="key-toggle"
+                                onclick="toggleKeyVisibility('audioCustomKey', this)" title="Show/Hide key"
+                                aria-label="Toggle key visibility"><svg class="eye-icon"
+                                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg></button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="encodeAudio()" id="audioEncodeBtn">🎵 &nbsp;Encode Audio Message</button>
+
+                <!-- Post-Encode Result Panel -->
+                <div class="encode-result" id="audioEncodeResult">
+                    <div class="result-title">Audio Encoded Successfully</div>
+
+                    <div class="key-display" id="audioKeyDisplayWrap">
+                        <div class="key-display-label">🔑 Secret Key (AES-256)</div>
+                        <div class="key-display-box">
+                            <span class="key-display-value" id="audioGeneratedKey"></span>
+                            <button class="key-copy-btn" onclick="copyKey('audioGeneratedKey', this)">📋 Copy</button>
+                        </div>
+                        <div class="key-save-hint">⚠️ Save this key — the receiver needs it to decrypt.</div>
+                    </div>
+
+                    <div class="media-preview-wrap" style="display:block; margin-bottom: 16px;">
+                        <div style="font-size: 11px; font-weight:600; color:var(--muted); margin-bottom:6px;">Preview
+                            Stego Audio:</div>
+                        <audio id="audioResultPlayer" controls></audio>
+                    </div>
+
+                    <div class="action-group">
+                        <button class="btn-action btn-download" onclick="downloadEncodedAudio()">📥 Download Stego
+                            WAV</button>
+                    </div>
+
+                    <div class="email-section">
+                        <div class="email-section-label">📧 Share Key via Gmail</div>
+                        <div class="email-input-row">
+                            <input type="email" id="audioReceiverEmail" placeholder="Receiver's email address…" />
+                            <button class="email-send-btn" onclick="sendAudioViaGmail()">Open Gmail ✉️</button>
+                        </div>
+                        <div class="email-note">Opens Gmail with the key pre-filled. Attach your encoded WAV before
+                            sending.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AUDIO DECODE -->
+            <div id="audio-decodeSection" class="section">
+                <div class="field">
+                    <label>Encoded Audio File (WAV)</label>
+                    <div class="file-drop" id="audioDecodeDropZone">
+                        <input type="file" id="decodeAudio" accept=".wav,audio/wav,audio/x-wav" onchange="onDecodeAudioChange()" />
+                        <div class="file-drop-icon">🔍</div>
+                        <div class="file-drop-text">Drop encoded WAV here or <span>browse</span></div>
+                        <div class="file-name" id="audioDecodeFileName"></div>
+                    </div>
+                    <div class="media-preview-wrap" id="audioDecodePreviewWrap">
+                        <audio id="audioDecodePreview" controls></audio>
+                    </div>
+                </div>
+
+                <div class="field key-field">
+                    <label>🔑 Secret Key <span class="key-hint">(Required if AES-256 encryption was
+                            enabled)</span></label>
+                    <div class="key-input-wrap">
+                        <input type="password" id="audioDecodeKey" placeholder="Enter secret key if encrypted…"
+                            autocomplete="off" />
+                        <button type="button" class="key-toggle" onclick="toggleKeyVisibility('audioDecodeKey', this)"
+                            title="Show/Hide key" aria-label="Toggle key visibility"><svg class="eye-icon"
+                                xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg></button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Revealed Message</label>
+                    <textarea id="audioDecodeText" readonly placeholder="Decoded message will appear here…"></textarea>
+                </div>
+
+                <button class="btn btn-decode" onclick="decodeAudio()" id="audioDecodeBtn">🔓 &nbsp;Decode
+                    Audio</button>
+            </div>
+
+        </div><!-- end #audioModeArea -->
+
+        <!-- ══════════════ VIDEO MODE AREA (MP4 / AVI) ═══════════════════════ -->
+        <div id="videoModeArea" style="display:none;">
+
+            <!-- VIDEO ENCODE -->
+            <div id="video-encodeSection" class="section active">
+                <div class="field">
+                    <label>Cover Video File (MP4 / AVI)</label>
+                    <div class="file-drop" id="videoEncodeDropZone">
+                        <input type="file" id="encodeVideo" accept="video/mp4,video/x-msvideo,.mp4,.avi"
+                            onchange="onEncodeVideoChange()" />
+                        <div class="file-drop-icon">🎬</div>
+                        <div class="file-drop-text">Drop MP4 or AVI video here or <span>browse</span></div>
+                        <div class="file-name" id="videoEncodeFileName"></div>
+                    </div>
+                    <div class="media-preview-wrap" id="videoEncodePreviewWrap">
+                        <video id="videoEncodePreview" controls></video>
+                    </div>
+                    <div id="videoSpecsBadge" class="carrier-badge" style="display:none;"></div>
+                </div>
+
+                <div class="field">
+                    <label>Secret Message</label>
+                    <textarea id="videoEncodeText" placeholder="Type your secret message here…"
+                        oninput="updateVideoCapacity()"></textarea>
+                    <div class="char-info">
+                        <span class="char-count" id="videoCharCount">0 chars</span>
+                    </div>
+                </div>
+
+                <!-- AES-256 Cryptography Toggle Card -->
+                <div class="crypto-card">
+                    <div class="crypto-header">
+                        <div class="crypto-title">
+                            <span class="crypto-icon">🔐</span>
+                            <div>
+                                <div class="crypto-name">AES-256-CBC Encryption</div>
+                                <div class="crypto-desc">PBKDF2 Secure Key Derivation</div>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="videoEncryptToggle" checked
+                                onchange="toggleEncryptionUI('video')">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div id="videoCryptoControls" class="crypto-controls">
+                        <div class="key-mode-selector">
+                            <button type="button" class="key-mode-btn active" id="videoKeyModeAuto"
+                                onclick="setKeyMode('video', 'auto')">Auto-Generate Key</button>
+                            <button type="button" class="key-mode-btn" id="videoKeyModeCustom"
+                                onclick="setKeyMode('video', 'custom')">Custom Key</button>
+                        </div>
+                        <div id="videoCustomKeyWrap" class="custom-key-wrap" style="display:none;">
+                            <input type="password" id="videoCustomKey" placeholder="Enter custom secret key…"
+                                autocomplete="off">
+                            <button type="button" class="key-toggle"
+                                onclick="toggleKeyVisibility('videoCustomKey', this)" title="Show/Hide key"
+                                aria-label="Toggle key visibility"><svg class="eye-icon"
+                                    xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg></button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="encodeVideo()" id="videoEncodeBtn">🎬 &nbsp;Encode Video Message</button>
+
+                <!-- Post-Encode Result Panel -->
+                <div class="encode-result" id="videoEncodeResult">
+                    <div class="result-title">Video Encoded Successfully</div>
+
+                    <div class="key-display" id="videoKeyDisplayWrap">
+                        <div class="key-display-label">🔑 Secret Key (AES-256)</div>
+                        <div class="key-display-box">
+                            <span class="key-display-value" id="videoGeneratedKey"></span>
+                            <button class="key-copy-btn" onclick="copyKey('videoGeneratedKey', this)">📋 Copy</button>
+                        </div>
+                        <div class="key-save-hint">⚠️ Save this key — the receiver needs it to decrypt.</div>
+                    </div>
+
+                    <div class="media-preview-wrap" style="display:block; margin-bottom: 16px;">
+                        <div style="font-size: 11px; font-weight:600; color:var(--muted); margin-bottom:6px;">Preview
+                            Stego Video:</div>
+                        <video id="videoResultPlayer" controls></video>
+                    </div>
+
+                    <div class="action-group">
+                        <button class="btn-action btn-download" onclick="downloadEncodedVideo()">📥 Download Stego
+                            Video</button>
+                    </div>
+
+                    <div class="email-section">
+                        <div class="email-section-label">📧 Share Key via Gmail</div>
+                        <div class="email-input-row">
+                            <input type="email" id="videoReceiverEmail" placeholder="Receiver's email address…" />
+                            <button class="email-send-btn" onclick="sendVideoViaGmail()">Open Gmail ✉️</button>
+                        </div>
+                        <div class="email-note">Opens Gmail with the key pre-filled. Attach your encoded video before
+                            sending.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIDEO DECODE -->
+            <div id="video-decodeSection" class="section">
+                <div class="field">
+                    <label>Encoded Video File (MP4 / AVI)</label>
+                    <div class="file-drop" id="videoDecodeDropZone">
+                        <input type="file" id="decodeVideo" accept="video/mp4,video/x-msvideo,.mp4,.avi"
+                            onchange="onDecodeVideoChange()" />
+                        <div class="file-drop-icon">🔍</div>
+                        <div class="file-drop-text">Drop encoded video here or <span>browse</span></div>
+                        <div class="file-name" id="videoDecodeFileName"></div>
+                    </div>
+                    <div class="media-preview-wrap" id="videoDecodePreviewWrap">
+                        <video id="videoDecodePreview" controls></video>
+                    </div>
+                </div>
+
+                <div class="field key-field">
+                    <label>🔑 Secret Key <span class="key-hint">(Required if AES-256 encryption was
+                            enabled)</span></label>
+                    <div class="key-input-wrap">
+                        <input type="password" id="videoDecodeKey" placeholder="Enter secret key if encrypted…"
+                            autocomplete="off" />
+                        <button type="button" class="key-toggle" onclick="toggleKeyVisibility('videoDecodeKey', this)"
+                            title="Show/Hide key" aria-label="Toggle key visibility"><svg class="eye-icon"
+                                xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg></button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label>Revealed Message</label>
+                    <textarea id="videoDecodeText" readonly placeholder="Decoded message will appear here…"></textarea>
+                </div>
+
+                <button class="btn btn-decode" onclick="decodeVideo()" id="videoDecodeBtn">🔓 &nbsp;Decode
+                    Video</button>
+            </div>
+
+        </div><!-- end #videoModeArea -->
+
+        <div id="status"></div>
+
+        <div class="info-row">
+            <div class="info-pill">
+                <div class="pill-icon">🔐</div>
+                <p>Multi-Carrier Engine — Images (PNG/BMP/JPG), PDFs, WAV/MP3 audio & MP4/AVI video</p>
+            </div>
+            <div class="info-pill">
+                <div class="pill-icon">🛡️</div>
+                <p>AES-256-CBC Cryptography with PBKDF2 (100,000 rounds) key derivation</p>
+            </div>
+            <div class="info-pill">
+                <div class="pill-icon">⚡</div>
+                <p>100% Client-Side In-Browser Execution &mdash; Zero external data transmission</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════ FOOTER ══════════════ -->
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <span class="brand-stega">Stega</span><span class="brand-crypt">Crypt</span>
+            </div>
+            <p class="footer-credit">Built by Eshaan Shetty &mdash; MCA Major Project (Steganography Engine)</p>
+        </div>
+    </footer>
+
+    <canvas id="canvas"></canvas>
+
+    <!-- ── Authentication Logic ── -->
+    <script>
+        const API_BASE = window.location.pathname.startsWith('/stegacrypt/') ? '' : 'http://127.0.0.1:5050';
+        const dashLink = document.getElementById('dashboardNavLink');
+        if (dashLink) {
+            dashLink.href = API_BASE ? `${API_BASE}/` : '/';
+        }
+
+        function renderUserBadge() {
+            const userBadge = document.getElementById('userBadge');
+            const navUsername = document.getElementById('navUsername');
+            if (navUsername) {
+                const displayName = localStorage.getItem('stegacrypt_display_name') || localStorage.getItem('stegacrypt_username') || 'Investigator';
+                const uname = localStorage.getItem('stegacrypt_username') || 'investigator';
+                navUsername.textContent = `${displayName} (@${uname})`;
+                if (userBadge) {
+                    userBadge.title = 'Signed in investigator';
+                }
+            }
+        }
+
+        async function verifyAuth() {
+            try {
+                const res = await fetch(`${API_BASE}/api/auth/session`, { credentials: 'same-origin' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.logged_in && data.user) {
+                        localStorage.setItem('stegacrypt_logged_in', 'true');
+                        localStorage.setItem('stegacrypt_username', data.user.username);
+                        localStorage.setItem('stegacrypt_display_name', data.user.display_name);
+                        localStorage.setItem('stegacrypt_role', data.user.role);
+                        localStorage.setItem('stegacrypt_role_label', data.user.role_label || 'Investigator');
+                        localStorage.setItem('stegacrypt_auth_mode', 'online');
+                        renderUserBadge();
+                        return;
+                    }
+                }
+            } catch (_) { }
+
+            if (localStorage.getItem('stegacrypt_logged_in') !== 'true') {
+                window.location.href = 'login.html';
+                return;
+            }
+            renderUserBadge();
+        }
+
+        verifyAuth();
+
+        // Logout functionality
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    await fetch(`${API_BASE}/api/auth/logout`, { method: 'POST', credentials: 'same-origin' });
+                } catch (_) { }
+                localStorage.removeItem('stegacrypt_logged_in');
+                localStorage.removeItem('stegacrypt_username');
+                localStorage.removeItem('stegacrypt_display_name');
+                localStorage.removeItem('stegacrypt_role');
+                localStorage.removeItem('stegacrypt_role_label');
+                localStorage.removeItem('stegacrypt_auth_mode');
+                window.location.href = 'login.html';
+            });
+        }
+    </script>
+
+    <script src="script.js"></script>
+
+    <!-- ── Visual Scripts (Scroll & Particles) ── -->
+    <script>
+        // Navbar background on scroll
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+    </script>
+    <script>
+        (() => {
+            const canvas = document.getElementById('cyberCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height, particles = [];
+
+            // configuration (matching tsParticles config)
+            const CONFIG = {
+                particleCount: 160,
+                particleSize: 4,
+                particleColor: { r: 212, g: 225, b: 255 },  // #D4E1FF
+                particleOpacity: 0.5,
+                linkDistance: 200,
+                linkColor: { r: 212, g: 225, b: 255 },      // #D4E1FF
+                linkOpacity: 0.6,
+                linkWidth: 2,
+                moveSpeed: 3,
+                mouseRepulseDistance: 100,
+                mouseRepulseDuration: 0.4,
+            };
+
+            let mouse = { x: -9999, y: -9999 };
+
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+                initParticles();
+            }
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    const angle = Math.random() * Math.PI * 2;
+                    this.vx = Math.cos(angle) * (Math.random() * 0.5 + 0.1) * CONFIG.moveSpeed;
+                    this.vy = Math.sin(angle) * (Math.random() * 0.5 + 0.1) * CONFIG.moveSpeed;
+
+                    this.baseVx = this.vx;
+                    this.baseVy = this.vy;
+                }
+
+                update() {
+                    // Mouse repulse logic
+                    const dx = this.x - mouse.x;
+                    const dy = this.y - mouse.y;
+                    const distSq = dx * dx + dy * dy;
+                    const repulseRadiusSq = CONFIG.mouseRepulseDistance * CONFIG.mouseRepulseDistance;
+
+                    if (distSq < repulseRadiusSq && distSq > 0) {
+                        const dist = Math.sqrt(distSq);
+                        const force = (CONFIG.mouseRepulseDistance - dist) / CONFIG.mouseRepulseDistance;
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+
+                        this.vx += nx * force * 5;
+                        this.vy += ny * force * 5;
+                    } else {
+                        // Gradual return to base velocity
+                        this.vx += (this.baseVx - this.vx) * 0.05;
+                        this.vy += (this.baseVy - this.vy) * 0.05;
+                    }
+
+                    this.x += this.vx;
+                    this.y += this.vy;
+
+                    // Bounce off edges
+                    if (this.x < 0) { this.x = 0; this.vx *= -1; this.baseVx *= -1; }
+                    if (this.x > width) { this.x = width; this.vx *= -1; this.baseVx *= -1; }
+                    if (this.y < 0) { this.y = 0; this.vy *= -1; this.baseVy *= -1; }
+                    if (this.y > height) { this.y = height; this.vy *= -1; this.baseVy *= -1; }
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, CONFIG.particleSize, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${CONFIG.particleColor.r}, ${CONFIG.particleColor.g}, ${CONFIG.particleColor.b}, ${CONFIG.particleOpacity})`;
+                    ctx.fill();
+                }
+            }
+
+            function initParticles() {
+                particles = [];
+                // Scale count based on screen area to maintain density
+                const area = width * height;
+                const baseArea = 1920 * 1080;
+                const scaledCount = Math.max(50, Math.floor(CONFIG.particleCount * (area / baseArea)));
+
+                for (let i = 0; i < scaledCount; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function drawLines() {
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const distSq = dx * dx + dy * dy;
+                        const maxDistSq = CONFIG.linkDistance * CONFIG.linkDistance;
+
+                        if (distSq < maxDistSq) {
+                            const opacity = (1 - Math.sqrt(distSq) / CONFIG.linkDistance) * CONFIG.linkOpacity;
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.strokeStyle = `rgba(${CONFIG.linkColor.r}, ${CONFIG.linkColor.g}, ${CONFIG.linkColor.b}, ${opacity})`;
+                            ctx.lineWidth = CONFIG.linkWidth;
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                particles.forEach(p => p.update());
+                drawLines();
+                particles.forEach(p => p.draw());
+
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('mousemove', e => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+
+            window.addEventListener('mouseleave', () => {
+                mouse.x = -9999;
+                mouse.y = -9999;
+            });
+
+            window.addEventListener('resize', () => {
+                resize();
+            });
+
+            resize();
+            animate();
+        })();
+    </script>
+</body>
+
+</html>

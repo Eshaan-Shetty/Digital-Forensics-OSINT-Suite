@@ -1,0 +1,49 @@
+{% extends "auth_base.html" %}
+{% block title %}Edit User{% endblock %}
+{% block panel %}
+  <a class="back-link" href="{{ url_for('dashboard.home') }}#roster">&larr; Return to Admin Dashboard</a>
+  <form class="auth-form" method="post" action="{{ url_for('auth.edit_user', user_id=target.id) }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="eyebrow">Admin User Management</p>
+    <h2>Edit User</h2>
+    <p class="form-intro">Update account details, role permissions or reset the password for @{{ target.username }}.</p>
+    {% include "flashes.html" %}
+    <label class="field">
+      <span>Display name</span>
+      <input name="display_name" autocomplete="name" required value="{{ form.display_name }}" placeholder="e.g. Digital Analyst">
+    </label>
+    <label class="field">
+      <span>Username</span>
+      <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required value="{{ form.username }}" placeholder="e.g. eshaan">
+    </label>
+    <label class="field">
+      <span>Role Assignment</span>
+      {% if is_self %}
+        <input type="hidden" name="role" value="{{ form.role }}">
+        <select disabled>
+          <option value="lead" selected>Lead Investigator (Active Admin)</option>
+        </select>
+      {% else %}
+        <select name="role">
+          <option value="investigator" {% if form.role == 'investigator' %}selected{% endif %}>Investigator (Standard Forensic Analyst)</option>
+          <option value="lead" {% if form.role == 'lead' %}selected{% endif %}>Lead Investigator (Station Admin)</option>
+        </select>
+      {% endif %}
+    </label>
+    <label class="field">
+      <span>New password (optional)</span>
+      <span class="field-row">
+        <input id="password" name="password" type="password" autocomplete="new-password" placeholder="Leave blank to keep current password">
+        <button class="text-button" type="button" data-reveal="password">Show</button>
+      </span>
+    </label>
+    <label class="field">
+      <span>Confirm new password</span>
+      <input id="confirm" name="confirm" type="password" autocomplete="new-password" placeholder="Repeat new password">
+    </label>
+    <div class="form-actions">
+      <button class="quiet btn-submit-action" type="submit">Save Changes</button>
+      <a class="quiet btn-cancel" href="{{ url_for('dashboard.home') }}#roster">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

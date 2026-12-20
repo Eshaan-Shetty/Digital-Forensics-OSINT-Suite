@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if is_lead %}Admin Forensics Dashboard{% else %}Investigator Forensics Dashboard{% endif %} · Digital Forensics & OSINT Suite</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/dataTables.dataTables.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+</head>
+<body class="app-body">
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <aside class="rail">
+    <a class="mark rail-mark" href="#overview">DF<em>OS</em></a>
+    <p class="rail-kicker">{% if is_lead %}Admin Dashboard{% else %}Forensics Dashboard{% endif %}</p>
+    <nav class="rail-nav" aria-label="Workspace">
+      <a href="#overview">Overview</a>
+      <a href="#modules">{% if is_lead %}Modules{% else %}Forensic Tools{% endif %}</a>
+      {% if is_lead %}
+        <a href="#roster">User Management</a>
+      {% endif %}
+      <a href="#integrity">{% if is_lead %}Integrity & Activity{% else %}Handling Principles{% endif %}</a>
+      <a href="#audit">{% if is_lead %}Audit Log{% else %}My Activity{% endif %}</a>
+    </nav>
+    <div class="rail-user">
+      <p class="rail-name">{{ current_user.display_name }}</p>
+      <p class="rail-role">@{{ current_user.username }}</p>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Workstation</p>
+        <p class="top-title">WS–OFFLINE <span id="clock" class="clock">—</span></p>
+      </div>
+      <div class="top-actions">
+        <span class="nav-user-pill" title="{{ current_user.display_name }} (@{{ current_user.username }})">
+          <span aria-hidden="true">👤</span>
+          <span>{{ current_user.role_label }}</span>
+        </span>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="quiet" type="submit">Sign out</button>
+        </form>
+      </div>
+    </header>
+
+    <main>
+      {% include "flashes.html" %}
+
+      <section id="overview" class="hero">
+        <div>
+          <p class="eyebrow">{{ current_user.display_name }}</p>
+          <h1>{% if is_lead %}Admin Dashboard{% else %}Forensics Dashboard{% endif %}</h1>
+          <p class="lede">
+            {% if is_lead %}
+              Monitor enrolled investigators, verify audit logs and oversee forensic modules.
+            {% else %}
+              Analyze evidence, extract EXIF metadata and examine carriers locally.
+            {% endif %}
+          </p>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="Workspace figures">
+        {% if is_lead %}
+          <article>
+            <p>Investigators</p>
+            <strong>{{ investigators }}</strong>
+            <span>Enrolled accounts</span>
+          </article>
+          <article>
+            <p>Audit events</p>
+            <strong>{{ events }}</strong>
+            <span>Across entire workstation</span>
+          </article>
+          <article>
+            <p>Evidence items</p>
+            <strong>0</strong>
+            <span>Case intake in Phase II</span>
+          </article>
+          <article>
+            <p>Modules live</p>
+            <strong>2<span>/4</span></strong>
+            <span>StegaCrypt &amp; EXIF active</span>
+          </article>
+        {% else %}
+          <article>
+            <p>Assigned Role</p>
+            <strong class="stat-text">Investigator</strong>
+            <span>@{{ current_user.username }}</span>
+          </article>
+          <article>
+            <p>My Activity</p>
+            <strong>{{ user_events }}</strong>
+            <span>Logged session events</span>
+          </article>
+          <article>
+            <p>Forensic Tools</p>
+            <strong>2<span>/4</span></strong>
+            <span>2 live · Phase II staged</span>
+          </article>
+          <article>
+            <p>Isolation Status</p>
+            <strong class="stat-text">Air-gapped</strong>
+            <span>100% strictly local processing</span>
+          </article>
+        {% endif %}
+      </section>
+
+      <section id="modules">
+        <div class="section-head">
+          <div>
+            <h2>{% if is_lead %}Forensic Modules Pipeline{% else %}Forensic Tools Workbench{% endif %}</h2>
+            <p>{% if is_lead %}Server-side analysis engines. Sandboxed and strictly read-only.{% else %}Select a tool below to begin analyzing evidence. Ingestion remains strictly on this machine.{% endif %}</p>
+          </div>
+        </div>
+        <div class="module-grid">
+          {% for module in modules %}
+            <article class="module">
+              <header>
+                <span class="index">{{ module.index }}</span>
+                <span class="phase">{{ module.phase }}</span>
+              </header>
+              <h3>{{ module.name }}</h3>
+              <p>{{ module.summary }}</p>
+              <footer class="module-footer">
+                {% if module.index == '01' %}
+                  <span class="pill pill-live">Status: Live</span>
+                  <a class="module-action-btn launch" href="/stegacrypt/splash.html" target="_blank">
+                    Launch StegaCrypt &rarr;
+                  </a>
+                {% elif module.index == '02' %}
+                  <span class="pill pill-live">Status: Live</span>
+                  <a class="module-action-btn launch" href="{{ url_for('exif.splash') }}" target="_blank">
+                    Launch EXIFInspector &rarr;
+                  </a>
+                {% else %}
+                  <span class="pill pill-standby">Status: Standby</span>
+                  {% if is_lead %}
+                    <span class="pipeline-tag">{{ module.phase }} Pipeline</span>
+                  {% else %}
+                    <button class="module-action-btn staged" type="button" onclick="alert('Tool [{{ module.name }}] is staged and will be ready for file intake in {{ module.phase }}.')">
+                      Select Tool &rarr;
+                    </button>
+                  {% endif %}
+                {% endif %}
+              </footer>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      {% if is_lead %}
+      <section id="roster" class="panel" style="margin-bottom: 28px;">
+        <div class="section-head">
+          <div>
+            <h2>Authorized Users &amp; Roles</h2>
+            <p>Manage authorized workstation accounts, assign roles, or revoke access.</p>
+          </div>
+          <a class="quiet btn-add-user" href="{{ url_for('auth.enroll') }}">+ Add User</a>
+        </div>
+        <div class="table-wrap">
+          <table id="investigators-table" class="audit">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Display Name</th>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Enrolled</th>
+                <th>Last Active</th>
+                <th>Admin Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for person in all_investigators %}
+                <tr>
+                  <td class="mono">{{ person.id }}</td>
+                  <td><strong>{{ person.display_name }}</strong></td>
+                  <td class="mono">@{{ person.username }}</td>
+                  <td>
+                    <span class="role-badge {{ person.role }}">{{ person.role_label }}</span>
+                  </td>
+                  <td data-order="{{ person.created_iso }}"><time datetime="{{ person.created_iso }}">{{ person.created_iso }}</time></td>
+                  <td data-order="{{ person.last_login_iso }}">
+                    {% if person.last_login_iso %}
+                      <time datetime="{{ person.last_login_iso }}">{{ person.last_login_iso }}</time>
+                    {% else %}
+                      <span class="text-muted">—</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if person.id == current_user.id %}
+                      <div class="admin-actions-row">
+                        <a class="admin-btn-edit" href="{{ url_for('auth.edit_user', user_id=person.id) }}">Edit</a>
+                        <span class="mono admin-you-tag">You</span>
+                      </div>
+                    {% else %}
+                      <div class="admin-actions-row">
+                        <a class="admin-btn-edit" href="{{ url_for('auth.edit_user', user_id=person.id) }}">Edit</a>
+                        <form method="post" action="{{ url_for('auth.delete_user', user_id=person.id) }}" class="inline-admin-form" onsubmit="return confirm('Remove user @{{ person.username }}? Their historical audit logs will remain preserved.');">
+                          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                          <button type="submit" class="admin-btn-remove">Remove</button>
+                        </form>
+                      </div>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {% endif %}
+
+      <section id="integrity" class="split">
+        <article class="panel">
+          <div class="section-head">
+            <div>
+              <h2>{% if is_lead %}Station Session Activity{% else %}My Session Activity{% endif %}</h2>
+              <p>{% if is_lead %}Sign-ins, enrollments and dashboard sessions across the last seven days.{% else %}Your logged actions and dashboard sessions across the last seven days.{% endif %}</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="activity-chart" height="180" aria-label="Session events over seven days"></canvas>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="section-head">
+            <div>
+              <h2>How evidence will be handled</h2>
+              <p>These rules bind every module that follows.</p>
+            </div>
+          </div>
+          <ul class="principles">
+            {% for title, text in principles %}
+              <li>
+                <strong>{{ title }}</strong>
+                <span>{{ text }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </article>
+      </section>
+
+      <section id="audit" class="panel">
+        <div class="section-head">
+          <div>
+            <h2>{% if is_lead %}Station Audit Log{% else %}My Activity Trail{% endif %}</h2>
+            <p>{% if is_lead %}A local record of access across all workstation accounts. Passphrases are never written here.{% else %}A private log of your actions on this workstation. Passphrases are never written here.{% endif %}</p>
+          </div>
+          {% if is_lead %}
+            <span class="pill" style="align-self: flex-start;">Tamper-evident</span>
+          {% endif %}
+        </div>
+        <div class="table-wrap">
+          <table id="audit-table" class="audit">
+            <thead>
+              <tr>
+                <th>When</th>
+                {% if is_lead %}<th>Actor</th>{% endif %}
+                <th>Event</th>
+                <th>Detail</th>
+                {% if is_lead %}<th>Address</th>{% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in logs %}
+                <tr>
+                  <td data-order="{{ entry.created_iso }}"><time datetime="{{ entry.created_iso }}">{{ entry.created_iso }}</time></td>
+                  {% if is_lead %}<td>{{ entry.actor }}</td>{% endif %}
+                  <td><span class="event">{{ entry.label }}</span><code>{{ entry.action }}</code></td>
+                  <td>{{ entry.detail }}</td>
+                  {% if is_lead %}<td class="mono">{{ entry.ip_address or "—" }}</td>{% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script id="activity-data" type="application/json">{{ activity | tojson }}</script>
+  <script src="{{ url_for('static', filename='vendor/jquery.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/dataTables.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

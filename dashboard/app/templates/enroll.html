@@ -1,0 +1,42 @@
+{% extends "auth_base.html" %}
+{% block title %}Add User{% endblock %}
+{% block panel %}
+  <a class="back-link" href="{{ url_for('dashboard.home') }}#roster">&larr; Return to Admin Dashboard</a>
+  <form class="auth-form" method="post" action="{{ url_for('auth.enroll') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="eyebrow">Admin User Provisioning</p>
+    <h2>Add Authorized User</h2>
+    <p class="form-intro">Provision a new workstation account in the local SQLite database and assign its access role.</p>
+    {% include "flashes.html" %}
+    <label class="field">
+      <span>Display name</span>
+      <input name="display_name" autocomplete="name" required value="{{ form.display_name }}" placeholder="e.g. Digital Analyst">
+    </label>
+    <label class="field">
+      <span>Username</span>
+      <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required value="{{ form.username }}" placeholder="e.g. eshaan">
+    </label>
+    <label class="field">
+      <span>Role Assignment</span>
+      <select name="role">
+        <option value="investigator" {% if form.role == 'investigator' %}selected{% endif %}>Investigator (Standard Forensic Analyst)</option>
+        <option value="lead" {% if form.role == 'lead' %}selected{% endif %}>Lead Investigator (Station Admin)</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>Password</span>
+      <span class="field-row">
+        <input id="password" name="password" type="password" autocomplete="new-password" required>
+        <button class="text-button" type="button" data-reveal="password">Show</button>
+      </span>
+    </label>
+    <label class="field">
+      <span>Confirm password</span>
+      <input id="confirm" name="confirm" type="password" autocomplete="new-password" required>
+    </label>
+    <div class="form-actions">
+      <button class="quiet btn-submit-action" type="submit">Add User</button>
+      <a class="quiet btn-cancel" href="{{ url_for('dashboard.home') }}#roster">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
