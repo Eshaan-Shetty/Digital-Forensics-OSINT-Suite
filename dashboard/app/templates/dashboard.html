@@ -133,13 +133,13 @@
               <footer class="module-footer">
                 {% if module.index == '01' %}
                   <span class="pill pill-live">Status: Live</span>
-                  <a class="module-action-btn launch" href="/stegacrypt/splash.html" target="_blank">
+                  <a class="module-action-btn launch" href="/stegacrypt/index.html" target="_blank">
                     Launch StegaCrypt &rarr;
                   </a>
                 {% elif module.index == '02' %}
                   <span class="pill pill-live">Status: Live</span>
-                  <a class="module-action-btn launch" href="{{ url_for('exif.splash') }}" target="_blank">
-                    Launch EXIFInspector &rarr;
+                  <a class="module-action-btn launch" href="{{ url_for('exif.index') }}" target="_blank">
+                    Launch ExifInspector &rarr;
                   </a>
                 {% else %}
                   <span class="pill pill-standby">Status: Standby</span>

@@ -11,6 +11,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='exif/exif-icon.svg') }}?v=2">
     <link rel="stylesheet" href="{{ url_for('static', filename='exif/css/theme.css') }}">
     <style>
         body {
@@ -193,21 +194,22 @@
         <div class="orb orb-2"></div>
         <div class="orb orb-3"></div>
         <div class="orb orb-4"></div>
+        <div class="orb orb-5"></div>
     </div>
 
     <!-- Fixed Frosted Top Navbar -->
     <nav class="navbar-glass" id="navbar" aria-label="Primary">
-        <a href="{{ url_for('exif.splash') }}" class="nav-brand">
-            <span><span class="brand-primary">EXIF</span> <span class="brand-accent">Inspector</span></span>
+        <a href="{{ url_for('exif.index') }}" class="nav-brand">
+            <span><span class="brand-primary">Exif</span><span class="brand-accent">Inspector</span></span>
         </a>
         <div class="nav-actions">
-            <a href="{{ url_for('exif.splash') }}" class="nav-link-dash">&larr; Overview</a>
             {% if current_user.is_authenticated %}
             <span class="user-pill" title="Signed in investigator">
                 <span aria-hidden="true">👤</span>
                 <span>{{ current_user.display_name }} (@{{ current_user.username }})</span>
             </span>
             {% endif %}
+            <a href="#how-it-works" class="nav-link-dash">How It Works</a>
             <a href="{{ url_for('dashboard.home') }}" class="nav-link-dash">Dashboard</a>
             {% if current_user.is_authenticated %}
             <form method="POST" action="{{ url_for('exif.logout') }}" class="d-inline m-0">
@@ -370,12 +372,54 @@
                 {% endif %}
             </div>
         </div>
+
+        <!-- ══════════════ HOW IT WORKS ══════════════ -->
+        <section class="how-it-works" id="how-it-works">
+            <div class="section-header">
+                <span class="section-badge">Process</span>
+                <h2>How It Works</h2>
+                <p>Three simple steps to inspect embedded camera metadata and geolocation</p>
+            </div>
+
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">01</div>
+                    <div class="step-content">
+                        <h3>Upload Evidence Image</h3>
+                        <p>Select or drag-and-drop a JPEG, HEIC, PNG, or TIFF evidence file (up to 32 MB) into the
+                            inspector.</p>
+                    </div>
+                </div>
+
+                <div class="step-connector"></div>
+
+                <div class="step">
+                    <div class="step-number">02</div>
+                    <div class="step-content">
+                        <h3>Parse EXIF &amp; MakerNotes</h3>
+                        <p>The engine reads primary IFD0, Exif sub-IFD and GPS sub-IFD structures while decoding
+                            manufacturer-specific MakerNote telemetry.</p>
+                    </div>
+                </div>
+
+                <div class="step-connector"></div>
+
+                <div class="step">
+                    <div class="step-number">03</div>
+                    <div class="step-content">
+                        <h3>Compute Rational GPS &amp; Inspect</h3>
+                        <p>DMS rational coordinates are converted offline to decimal degrees using exact fraction math,
+                            plotted on a map preview and displayed alongside all extracted tags.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
     <footer class="tool-footer">
         <div class="tool-footer-inner">
             <div class="tool-footer-brand">
-                <span class="brand-primary">EXIF</span><span class="brand-accent">Inspector</span>
+                <span class="brand-primary">Exif</span><span class="brand-accent">Inspector</span>
             </div>
             <p class="tool-footer-credit">Built by Eshaan Shetty &mdash; MCA Major Project (EXIF Metadata Inspector)</p>
         </div>

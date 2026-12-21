@@ -8,7 +8,7 @@
     <meta name="description"
         content="Conceal secret messages inside images (PNG/BMP/JPG), PDF documents, WAV/MP3 audio and MP4/AVI video with AES-256-CBC encryption & PBKDF2 key derivation — fully client-side." />
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
         rel="stylesheet" />
     <link rel="icon" href="encryption.png" type="image/png" />
     <link rel="stylesheet" href="style.css" />
@@ -30,23 +30,23 @@
 
     <!-- ── Navigation ── -->
     <nav class="navbar" id="navbar">
-        <a href="splash.html" class="nav-brand">
+        <a href="index.html" class="nav-brand">
             <span class="nav-name"><span class="brand-stega">Stega</span><span class="brand-crypt">Crypt</span></span>
         </a>
         <div class="nav-links" style="gap: 12px;">
-            <a href="splash.html" class="nav-link-dash">&larr; Overview</a>
             <span id="userBadge" class="user-pill" title="Signed in investigator">
                 <span aria-hidden="true">👤</span>
                 <span id="navUsername">investigator</span>
             </span>
+            <a href="#how-it-works" class="nav-link-dash">How It Works</a>
             <a href="/" id="dashboardNavLink" class="nav-link-dash">Dashboard</a>
             <button type="button" id="logoutBtn" class="btn-logout">Sign Out</button>
         </div>
     </nav>
 
     <header class="tool-header">
-        <div class="logo-badge animate-in"><span class="dot"></span> Client-Side Forensics Suite</div>
-        <h1 class="animate-in delay-1">StegaCrypt Engine</h1>
+        <div class="logo-badge animate-in"><span class="dot"></span> Client-Side Encrypted Steganography</div>
+        <h1 class="animate-in delay-1"><span class="brand-stega">Steganography</span> <span class="brand-crypt">Engine</span></h1>
         <p class="tagline animate-in delay-2">Multi-Carrier Steganography Engine (Images, PDFs, WAV/MP3 Audio, MP4/AVI
             Video) with AES-256-CBC &amp; PBKDF2 Key Derivation
         </p>
@@ -155,7 +155,10 @@
                     </div>
                 </div>
 
-                <button class="btn" onclick="encode()" id="encodeBtn">🔒 &nbsp;Encode Message</button>
+                <div class="action-row">
+                    <button class="btn" onclick="encode()" id="encodeBtn">🔒 &nbsp;Encode Message</button>
+                    <button type="button" class="btn-reset" onclick="resetCarrier('image', 'encode')">↺ Reset</button>
+                </div>
 
                 <!-- Post-Encode Result Panel -->
                 <div class="encode-result" id="imgEncodeResult">
@@ -225,7 +228,10 @@
                     <textarea id="decodeText" readonly placeholder="Decoded message will appear here…"></textarea>
                 </div>
 
-                <button class="btn btn-decode" onclick="decode()" id="decodeBtn">🔓 &nbsp;Decode Image</button>
+                <div class="action-row">
+                    <button class="btn btn-decode" onclick="decode()" id="decodeBtn">🔓 &nbsp;Decode Image</button>
+                    <button type="button" class="btn-reset" onclick="resetCarrier('image', 'decode')">↺ Reset</button>
+                </div>
             </div>
 
         </div><!-- end #imageModeArea -->
@@ -293,7 +299,10 @@
                     </div>
                 </div>
 
-                <button class="btn" onclick="encodePDF()" id="pdfEncodeBtn">📄 &nbsp;Encode PDF Message</button>
+                <div class="action-row">
+                    <button class="btn" onclick="encodePDF()" id="pdfEncodeBtn">📄 &nbsp;Encode PDF Message</button>
+                    <button type="button" class="btn-reset" onclick="resetCarrier('pdf', 'encode')">↺ Reset</button>
+                </div>
 
                 <!-- Post-Encode Result Panel -->
                 <div class="encode-result" id="pdfEncodeResult">
@@ -358,7 +367,10 @@
                     <textarea id="pdfDecodeText" readonly placeholder="Decoded message will appear here…"></textarea>
                 </div>
 
-                <button class="btn btn-decode" onclick="decodePDF()" id="pdfDecodeBtn">🔓 &nbsp;Decode PDF</button>
+                <div class="action-row">
+                    <button class="btn btn-decode" onclick="decodePDF()" id="pdfDecodeBtn">🔓 &nbsp;Decode PDF</button>
+                    <button type="button" class="btn-reset" onclick="resetCarrier('pdf', 'decode')">↺ Reset</button>
+                </div>
             </div>
 
         </div><!-- end #pdfModeArea -->
@@ -440,7 +452,10 @@
                     </div>
                 </div>
 
-                <button class="btn" onclick="encodeAudio()" id="audioEncodeBtn">🎵 &nbsp;Encode Audio Message</button>
+                <div class="action-row">
+                    <button class="btn" onclick="encodeAudio()" id="audioEncodeBtn">🎵 &nbsp;Encode Audio Message</button>
+                    <button type="button" class="btn-reset" onclick="resetCarrier('audio', 'encode')">↺ Reset</button>
+                </div>
 
                 <!-- Post-Encode Result Panel -->
                 <div class="encode-result" id="audioEncodeResult">
@@ -515,8 +530,11 @@
                     <textarea id="audioDecodeText" readonly placeholder="Decoded message will appear here…"></textarea>
                 </div>
 
-                <button class="btn btn-decode" onclick="decodeAudio()" id="audioDecodeBtn">🔓 &nbsp;Decode
-                    Audio</button>
+                <div class="action-row">
+                    <button class="btn btn-decode" onclick="decodeAudio()" id="audioDecodeBtn">🔓 &nbsp;Decode
+                        Audio</button>
+                    <button type="button" class="btn-reset" onclick="resetCarrier('audio', 'decode')">↺ Reset</button>
+                </div>
             </div>
 
         </div><!-- end #audioModeArea -->
@@ -589,7 +607,10 @@
                     </div>
                 </div>
 
-                <button class="btn" onclick="encodeVideo()" id="videoEncodeBtn">🎬 &nbsp;Encode Video Message</button>
+                <div class="action-row">
+                    <button class="btn" onclick="encodeVideo()" id="videoEncodeBtn">🎬 &nbsp;Encode Video Message</button>
+                    <button type="button" class="btn-reset" onclick="resetCarrier('video', 'encode')">↺ Reset</button>
+                </div>
 
                 <!-- Post-Encode Result Panel -->
                 <div class="encode-result" id="videoEncodeResult">
@@ -665,8 +686,11 @@
                     <textarea id="videoDecodeText" readonly placeholder="Decoded message will appear here…"></textarea>
                 </div>
 
-                <button class="btn btn-decode" onclick="decodeVideo()" id="videoDecodeBtn">🔓 &nbsp;Decode
-                    Video</button>
+                <div class="action-row">
+                    <button class="btn btn-decode" onclick="decodeVideo()" id="videoDecodeBtn">🔓 &nbsp;Decode
+                        Video</button>
+                    <button type="button" class="btn-reset" onclick="resetCarrier('video', 'decode')">↺ Reset</button>
+                </div>
             </div>
 
         </div><!-- end #videoModeArea -->
@@ -688,6 +712,47 @@
             </div>
         </div>
     </div>
+
+    <!-- ══════════════ HOW IT WORKS ══════════════ -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="section-header">
+            <span class="section-badge">Process</span>
+            <h2>How It Works</h2>
+            <p>Three simple steps to hide and reveal secret messages</p>
+        </div>
+
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">01</div>
+                <div class="step-content">
+                    <h3>Upload &amp; Write</h3>
+                    <p>Choose a cover file (Image, PDF, WAV/MP3 Audio, or MP4/AVI Video), then type your secret message.</p>
+                </div>
+            </div>
+
+            <div class="step-connector"></div>
+
+            <div class="step">
+                <div class="step-number">02</div>
+                <div class="step-content">
+                    <h3>Encode &amp; Download</h3>
+                    <p>Click Encode &mdash; a unique key is auto-generated and your message is hidden inside the file.
+                        Download the encoded file instantly.</p>
+                </div>
+            </div>
+
+            <div class="step-connector"></div>
+
+            <div class="step">
+                <div class="step-number">03</div>
+                <div class="step-content">
+                    <h3>Share &amp; Decode</h3>
+                    <p>Send the encoded file and key to your recipient. They upload the file, enter the key and the
+                        hidden message is revealed.</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- ══════════════ FOOTER ══════════════ -->
     <footer>

@@ -131,6 +131,171 @@ function switchTab(tab) {
     clearStatus();
 }
 
+const CARRIER_RESET_MAP = {
+    'image:encode': {
+        fileId: 'encodeImage',
+        hideIds: ['encodeFileName', 'encodePreviewWrap', 'imgCarrierBadge', 'capacityWrap'],
+        clearMediaIds: ['encodePreview'],
+        clearTextIds: ['encodeText', 'imgCustomKey', 'imgReceiverEmail', 'imgGeneratedKey'],
+        charCountId: 'charCount',
+        capacityBarId: 'capacityBar',
+        capacityPctId: 'capacityPct',
+        resultId: 'imgEncodeResult',
+        btnId: 'encodeBtn',
+        btnLabel: '🔒  Encode Message',
+        clearState: () => {
+            storedImageDataURL = null;
+            storedImageBlob = null;
+            storedImageFileName = '';
+            storedImageKey = '';
+            encodeCapacityBits = 0;
+        }
+    },
+    'image:decode': {
+        fileId: 'decodeImage',
+        hideIds: ['decodeFileName', 'decodePreviewWrap'],
+        clearMediaIds: ['decodePreview'],
+        clearTextIds: ['decodeKey', 'decodeText']
+    },
+    'pdf:encode': {
+        fileId: 'encodePDF',
+        hideIds: ['pdfEncodeFileName', 'pdfCapacityNote'],
+        clearTextIds: ['pdfEncodeMsg', 'pdfCustomKey', 'pdfReceiverEmail', 'pdfGeneratedKey', 'pdfCapacityNote'],
+        charCountId: 'pdfCharCount',
+        resultId: 'pdfEncodeResult',
+        btnId: 'pdfEncodeBtn',
+        btnLabel: '📄  Encode PDF Message',
+        clearState: () => {
+            storedPDFBlob = null;
+            storedPDFFileName = '';
+            storedPDFKey = '';
+        }
+    },
+    'pdf:decode': {
+        fileId: 'decodePDF',
+        hideIds: ['pdfDecodeFileName'],
+        clearTextIds: ['pdfDecodeKey', 'pdfDecodeText']
+    },
+    'audio:encode': {
+        fileId: 'encodeAudio',
+        hideIds: ['audioEncodeFileName', 'audioEncodePreviewWrap', 'audioSpecsBadge', 'audioCapacityWrap'],
+        clearMediaIds: ['audioEncodePreview', 'audioResultPlayer'],
+        clearTextIds: ['audioEncodeText', 'audioCustomKey', 'audioReceiverEmail', 'audioGeneratedKey'],
+        charCountId: 'audioCharCount',
+        capacityBarId: 'audioCapacityBar',
+        capacityPctId: 'audioCapacityPct',
+        resultId: 'audioEncodeResult',
+        btnId: 'audioEncodeBtn',
+        btnLabel: '🎵  Encode Audio Message',
+        clearState: () => {
+            storedAudioBlob = null;
+            storedAudioFileName = '';
+            storedAudioKey = '';
+            audioCapacityBits = 0;
+            convertedAudioBuffer = null;
+        }
+    },
+    'audio:decode': {
+        fileId: 'decodeAudio',
+        hideIds: ['audioDecodeFileName', 'audioDecodePreviewWrap'],
+        clearMediaIds: ['audioDecodePreview'],
+        clearTextIds: ['audioDecodeKey', 'audioDecodeText']
+    },
+    'video:encode': {
+        fileId: 'encodeVideo',
+        hideIds: ['videoEncodeFileName', 'videoEncodePreviewWrap', 'videoSpecsBadge'],
+        clearMediaIds: ['videoEncodePreview', 'videoResultPlayer'],
+        clearTextIds: ['videoEncodeText', 'videoCustomKey', 'videoReceiverEmail', 'videoGeneratedKey'],
+        charCountId: 'videoCharCount',
+        resultId: 'videoEncodeResult',
+        btnId: 'videoEncodeBtn',
+        btnLabel: '🎬  Encode Video Message',
+        clearState: () => {
+            storedVideoBlob = null;
+            storedVideoFileName = '';
+            storedVideoKey = '';
+        }
+    },
+    'video:decode': {
+        fileId: 'decodeVideo',
+        hideIds: ['videoDecodeFileName', 'videoDecodePreviewWrap'],
+        clearMediaIds: ['videoDecodePreview'],
+        clearTextIds: ['videoDecodeKey', 'videoDecodeText']
+    }
+};
+
+/** Revoke any previous blob URL on a media/img element before clearing or replacing it. */
+function clearMediaPreviewSrc(el) {
+    if (!el) return;
+    if (typeof el.pause === 'function') el.pause();
+    if (el.src && el.src.startsWith('blob:')) URL.revokeObjectURL(el.src);
+    el.removeAttribute('src');
+    if (typeof el.load === 'function') el.load();
+}
+
+/** Assign a fresh blob URL preview cleanly without premature revocation on onload. */
+function setMediaPreviewSrc(el, blobOrFile) {
+    if (!el) return;
+    clearMediaPreviewSrc(el);
+    el.src = URL.createObjectURL(blobOrFile);
+    if (typeof el.load === 'function') el.load();
+}
+
+/** Clear file inputs, previews, text fields, and encoded output for one carrier tab. */
+function resetCarrier(mode, tab) {
+    const cfg = CARRIER_RESET_MAP[`${mode}:${tab}`];
+    if (!cfg) return;
+
+    const fileEl = document.getElementById(cfg.fileId);
+    if (fileEl) fileEl.value = '';
+
+    (cfg.hideIds || []).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+    });
+
+    (cfg.clearMediaIds || []).forEach(id => {
+        clearMediaPreviewSrc(document.getElementById(id));
+    });
+
+    (cfg.clearTextIds || []).forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if ('value' in el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) {
+            el.value = '';
+        } else {
+            el.textContent = '';
+        }
+    });
+
+    if (cfg.charCountId) {
+        const cc = document.getElementById(cfg.charCountId);
+        if (cc) cc.textContent = '0 chars';
+    }
+    if (cfg.capacityBarId) {
+        const bar = document.getElementById(cfg.capacityBarId);
+        if (bar) {
+            bar.style.width = '0%';
+            bar.className = 'capacity-bar';
+        }
+    }
+    if (cfg.capacityPctId) {
+        const pct = document.getElementById(cfg.capacityPctId);
+        if (pct) pct.textContent = '0%';
+    }
+    if (cfg.resultId) {
+        const res = document.getElementById(cfg.resultId);
+        if (res) res.classList.remove('visible');
+    }
+    if (cfg.btnId && cfg.btnLabel) {
+        const btn = document.getElementById(cfg.btnId);
+        if (btn) btn.textContent = cfg.btnLabel;
+    }
+    if (cfg.clearState) cfg.clearState();
+
+    clearStatus();
+}
+
 // ─── Drag & Drop Event Attachment ─────────────────────────────────────────────
 ['encodeDropZone', 'decodeDropZone',
  'pdfEncodeDropZone', 'pdfDecodeDropZone',
@@ -331,7 +496,6 @@ function onEncodeImageChange() {
             : `${detectedImageType.toUpperCase()} Carrier · 24-bit RGB LSB Spatial Embedding`;
     }
 
-    const url = URL.createObjectURL(file);
     const preview = document.getElementById('encodePreview');
     preview.onload = () => {
         const c = document.getElementById('canvas');
@@ -349,9 +513,8 @@ function onEncodeImageChange() {
         }
         document.getElementById('capacityWrap').style.display = 'block';
         updateCapacity();
-        URL.revokeObjectURL(url);
     };
-    preview.src = url;
+    setMediaPreviewSrc(preview, file);
     document.getElementById('encodePreviewWrap').style.display = 'block';
 }
 
@@ -372,10 +535,9 @@ function onDecodeImageChange() {
     if (!file) return;
     document.getElementById('decodeFileName').textContent = '📎 ' + file.name;
     document.getElementById('decodeFileName').style.display = 'block';
-    const url = URL.createObjectURL(file);
     const preview = document.getElementById('decodePreview');
-    preview.src = url;
-    preview.onload = () => URL.revokeObjectURL(url);
+    preview.onload = null;
+    setMediaPreviewSrc(preview, file);
     document.getElementById('decodePreviewWrap').style.display = 'block';
     document.getElementById('decodeText').value = '';
     clearStatus();
@@ -595,7 +757,7 @@ async function decode() {
                                     return showStatus('🔐 Wrong Secret Key! Access denied.', 'error');
                                 }
                                 document.getElementById('decodeText').value = msg;
-                                return showStatus('✅ Legacy stego image decoded successfully!', 'success');
+                                return showStatus('Legacy stego image decoded successfully!', 'success');
                             }
                         }
                     }
@@ -618,7 +780,7 @@ async function decode() {
         }
 
         document.getElementById('decodeText').value = revealedMessage;
-        showStatus('✅ Hidden message extracted and decrypted successfully!', 'success');
+        showStatus('Hidden message extracted and decrypted successfully!', 'success');
     } catch (err) {
         showStatus(err.message, 'error');
     }
@@ -790,7 +952,7 @@ async function decodePDF() {
                                 return showStatus('🔐 Wrong Secret Key! Access denied.', 'error');
                             }
                             document.getElementById('pdfDecodeText').value = message;
-                            return showStatus('✅ Legacy PDF decoded successfully!', 'success');
+                            return showStatus('Legacy PDF decoded successfully!', 'success');
                         }
                     }
                 }
@@ -812,7 +974,7 @@ async function decodePDF() {
         }
 
         document.getElementById('pdfDecodeText').value = revealedMessage;
-        showStatus('✅ Hidden message extracted and decrypted from PDF successfully!', 'success');
+        showStatus('Hidden message extracted and decrypted from PDF successfully!', 'success');
     } catch (err) {
         showStatus(err.message, 'error');
     }
@@ -976,7 +1138,7 @@ async function onEncodeAudioChange() {
 
         // Preview audio player
         const previewPlayer = document.getElementById('audioEncodePreview');
-        previewPlayer.src = URL.createObjectURL(file);
+        setMediaPreviewSrc(previewPlayer, file);
         document.getElementById('audioEncodePreviewWrap').style.display = 'block';
 
         // Display Specs Badge
@@ -1030,7 +1192,7 @@ function onDecodeAudioChange() {
     document.getElementById('audioDecodeFileName').style.display = 'block';
 
     const preview = document.getElementById('audioDecodePreview');
-    preview.src = URL.createObjectURL(file);
+    setMediaPreviewSrc(preview, file);
     document.getElementById('audioDecodePreviewWrap').style.display = 'block';
     document.getElementById('audioDecodeText').value = '';
     clearStatus();
@@ -1111,7 +1273,7 @@ async function encodeAudio() {
         }
 
         const resPlayer = document.getElementById('audioResultPlayer');
-        resPlayer.src = URL.createObjectURL(storedAudioBlob);
+        setMediaPreviewSrc(resPlayer, storedAudioBlob);
 
         document.getElementById('audioEncodeResult').classList.add('visible');
         showStatus('Message embedded into 16-bit PCM WAV audio samples successfully!', 'success');
@@ -1212,7 +1374,7 @@ async function decodeAudio() {
         }
 
         document.getElementById('audioDecodeText').value = revealedMessage;
-        showStatus('✅ Hidden message extracted and decrypted from audio samples successfully!', 'success');
+        showStatus('Hidden message extracted and decrypted from audio samples successfully!', 'success');
     } catch (err) {
         showStatus(err.message, 'error');
     }
@@ -1238,11 +1400,11 @@ function onEncodeVideoChange() {
     const isAVI = (ext === 'avi' || file.type.includes('avi') || file.type.includes('msvideo'));
 
     const badge = document.getElementById('videoSpecsBadge');
-    badge.textContent = `${isMP4 ? 'MP4 (ISOBMFF)' : isAVI ? 'AVI (RIFF)' : 'Video Container'} &bull; ${(file.size / (1024*1024)).toFixed(2)} MB &bull; Chunk-Trailer Encapsulation`;
+    badge.innerHTML = `${isMP4 ? 'MP4 (ISOBMFF)' : isAVI ? 'AVI (RIFF)' : 'Video Container'} &bull; ${(file.size / (1024*1024)).toFixed(2)} MB &bull; Chunk-Trailer Encapsulation`;
     badge.style.display = 'inline-flex';
 
     const preview = document.getElementById('videoEncodePreview');
-    preview.src = URL.createObjectURL(file);
+    setMediaPreviewSrc(preview, file);
     document.getElementById('videoEncodePreviewWrap').style.display = 'block';
     clearStatus();
 }
@@ -1259,7 +1421,7 @@ function onDecodeVideoChange() {
     document.getElementById('videoDecodeFileName').style.display = 'block';
 
     const preview = document.getElementById('videoDecodePreview');
-    preview.src = URL.createObjectURL(file);
+    setMediaPreviewSrc(preview, file);
     document.getElementById('videoDecodePreviewWrap').style.display = 'block';
     document.getElementById('videoDecodeText').value = '';
     clearStatus();
@@ -1318,11 +1480,11 @@ async function encodeVideo() {
         }
 
         const resPlayer = document.getElementById('videoResultPlayer');
-        resPlayer.src = URL.createObjectURL(storedVideoBlob);
+        setMediaPreviewSrc(resPlayer, storedVideoBlob);
 
         document.getElementById('videoEncodeResult').classList.add('visible');
         showStatus('Message successfully encapsulated into video container trailer!', 'success');
-        document.getElementById('encodeVideoBtn').textContent = '🎬  Encode Again';
+        document.getElementById('videoEncodeBtn').textContent = '🎬  Encode Again';
     } catch (err) {
         showStatus('Video encode error: ' + err.message, 'error');
     }
@@ -1379,7 +1541,7 @@ async function decodeVideo() {
         }
 
         document.getElementById('videoDecodeText').value = revealedMessage;
-        showStatus('✅ Hidden message extracted and decrypted from video container successfully!', 'success');
+        showStatus('Hidden message extracted and decrypted from video container successfully!', 'success');
     } catch (err) {
         showStatus(err.message, 'error');
     }

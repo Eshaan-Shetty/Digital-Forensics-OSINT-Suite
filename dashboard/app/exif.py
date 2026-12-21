@@ -214,7 +214,7 @@ def parse_exif(image_bytes):
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("exif.splash"))
+        return redirect(url_for("exif.index"))
 
     error = None
     identifier = ""
@@ -250,7 +250,7 @@ def login():
                 next_url = request.args.get("next", "")
                 if next_url and next_url.startswith("/exif") and not next_url.startswith("//"):
                     return redirect(next_url)
-                return redirect(url_for("exif.splash"))
+                return redirect(url_for("exif.index"))
 
             record_audit(
                 "auth.login.failure",
@@ -281,7 +281,7 @@ def logout():
 @bp.route("/")
 @exif_login_required
 def splash():
-    return render_template("exif/splash.html")
+    return redirect(url_for("exif.index"))
 
 
 @bp.route("/inspector", methods=["GET", "POST"])

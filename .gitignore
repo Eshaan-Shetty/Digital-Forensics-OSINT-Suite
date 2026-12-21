@@ -4,10 +4,14 @@ dashboard/instance/
 *.sqlite3
 exif/.secret_key
 *.secret_key
+secret_key
 .env
+.env.*
 __pycache__/
 *.pyc
 .DS_Store
 ~$*
 
+Docs/
+Sample_Files/
 PROJECT_HANDOVER.md

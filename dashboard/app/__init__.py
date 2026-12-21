@@ -71,6 +71,16 @@ def create_app():
                 "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; "
                 "img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org"
             )
+        elif request.path.startswith("/stegacrypt"):
+            response.headers["Referrer-Policy"] = "same-origin"
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self' 'unsafe-inline' data: blob:; "
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+                "font-src 'self' https://fonts.gstatic.com data:; "
+                "script-src 'self' 'unsafe-inline'; "
+                "img-src 'self' data: blob:; "
+                "media-src 'self' data: blob:"
+            )
         else:
             response.headers["Referrer-Policy"] = "same-origin"
             response.headers["Content-Security-Policy"] = (

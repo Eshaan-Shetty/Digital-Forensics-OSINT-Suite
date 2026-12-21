@@ -10,8 +10,222 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap"
         rel="stylesheet" />
     <link rel="icon" href="encryption.png" type="image/png" />
-    <link rel="stylesheet" href="splash.css" />
     <style>
+        :root {
+            --bg-dark: #f8fafc;
+            --surface-glass: rgba(255, 255, 255, 0.7);
+            --border-glass: rgba(0, 0, 0, 0.08);
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --sans: 'Inter', -apple-system, sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--sans);
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        #cyberCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-orbs {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.6;
+            animation: orbFloat 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.3), transparent 70%);
+            top: -10%;
+            right: -5%;
+            animation-duration: 22s;
+        }
+
+        .orb-2 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.25), transparent 70%);
+            bottom: 10%;
+            left: -8%;
+            animation-duration: 18s;
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.2), transparent 70%);
+            top: 50%;
+            left: 50%;
+            animation-duration: 25s;
+            animation-delay: -10s;
+        }
+
+        .orb-4 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.2), transparent 70%);
+            top: 20%;
+            left: 20%;
+            animation-duration: 28s;
+            animation-delay: -8s;
+        }
+
+        .orb-5 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.18), transparent 70%);
+            bottom: 30%;
+            right: 15%;
+            animation-duration: 20s;
+            animation-delay: -12s;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -40px) scale(1.05); }
+            50% { transform: translate(-20px, 20px) scale(0.95); }
+            75% { transform: translate(15px, 35px) scale(1.02); }
+        }
+
+        .glass {
+            background: var(--surface-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 40px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+            transition: background .4s, backdrop-filter .4s, box-shadow .4s, padding .3s, border-color .4s;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.08rem;
+            letter-spacing: -0.02em;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: transform .25s ease, opacity .25s;
+        }
+
+        .nav-brand:hover {
+            transform: scale(1.08);
+            opacity: 0.85;
+        }
+
+        .brand-stega {
+            color: var(--text-primary);
+        }
+
+        .brand-crypt {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            transition: color .25s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 32px;
+            background: #ffffff;
+            color: var(--text-primary);
+            border: 1px solid rgba(15, 23, 42, 0.22);
+            border-radius: 12px;
+            font-family: var(--sans);
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: border-color .15s ease, color .15s ease, background .15s ease, transform .15s ease;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .btn-primary:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: rgba(37, 99, 235, 0.04);
+            transform: translateY(-1px);
+        }
+
         .login-container {
             position: relative;
             z-index: 10;
@@ -504,7 +718,7 @@
                     localStorage.setItem('stegacrypt_role_label', data.user.role_label || 'Investigator');
                     localStorage.setItem('stegacrypt_auth_mode', 'online');
 
-                    window.location.href = 'splash.html';
+                    window.location.href = 'index.html';
                     return;
                 } else {
                     errorMsg.textContent = data.message || 'Invalid identifier or passphrase.';
@@ -526,7 +740,7 @@
                 localStorage.setItem('stegacrypt_role_label', 'Lead investigator');
                 localStorage.setItem('stegacrypt_auth_mode', 'offline');
 
-                window.location.href = 'splash.html';
+                window.location.href = 'index.html';
             } else {
                 errorMsg.textContent = 'Invalid identifier or passphrase.';
                 errorMsg.style.display = 'block';
@@ -552,13 +766,13 @@
                         localStorage.setItem('stegacrypt_role', data.user.role);
                         localStorage.setItem('stegacrypt_role_label', data.user.role_label || 'Investigator');
                         localStorage.setItem('stegacrypt_auth_mode', 'online');
-                        window.location.href = 'splash.html';
+                        window.location.href = 'index.html';
                         return;
                     }
                 }
             } catch (_) { }
             if (localStorage.getItem('stegacrypt_logged_in') === 'true') {
-                window.location.href = 'splash.html';
+                window.location.href = 'index.html';
             }
         })();
     </script>
